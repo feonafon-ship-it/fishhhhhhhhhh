@@ -1,0 +1,3804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>糟糕！我與奶蛙相戀了！</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0e17;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+      color: #f8fafc;
+    }
+
+    .serif-jp {
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0b0e17;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 標題畫面：黃昏櫻花坡道與海邊電車平交道 */
+    #screen-title {
+      z-index: 10;
+      display: flex;
+      align-items: center;
+    }
+    .title-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .title-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(16, 14, 28, 0.74) 0%, rgba(16, 14, 28, 0.42) 45%, rgba(16, 14, 28, 0.08) 100%);
+      pointer-events: none;
+    }
+    #sakura-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -20px;
+      border-radius: 100% 0 100% 0;
+      background: linear-gradient(135deg, #ffe4ec 0%, #ffb3c6 70%, #ff8fab 100%);
+      box-shadow: 0 0 6px rgba(255, 192, 203, 0.6);
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.92; }
+      90% { opacity: 0.85; }
+      100% { transform: translate3d(-180px, 110vh, 0) rotate(380deg); opacity: 0; }
+    }
+    .title-content {
+      position: relative;
+      z-index: 2;
+      padding: 2rem clamp(1.5rem, 7vw, 5.5rem);
+      max-width: 680px;
+      width: 100%;
+    }
+    .game-title {
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: 0.08em;
+      color: #fffdf7;
+      text-shadow: 0 4px 18px rgba(15, 10, 30, 0.75), 0 0 28px rgba(255, 178, 120, 0.45);
+      margin-bottom: 2.2rem;
+    }
+    .game-title .line-1 {
+      display: block;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      color: #ffe8a3;
+    }
+    .game-title .line-2 {
+      display: block;
+      font-size: clamp(1.75rem, 4.4vw, 3.1rem);
+      margin-top: 0.25rem;
+    }
+    .title-divider {
+      width: 180px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 224, 150, 0.95), rgba(255, 180, 195, 0.2), transparent);
+      margin-bottom: 1.8rem;
+    }
+    .title-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-width: 260px;
+    }
+    .menu-btn {
+      position: relative;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(20, 22, 38, 0.54);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      padding: 0.85rem 1.4rem;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-btn::after {
+      content: "›";
+      font-size: 1.3rem;
+      color: #fde68a;
+      opacity: 0.7;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .menu-btn:hover, .menu-btn:active {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: rgba(253, 230, 138, 0.85);
+      transform: translateX(8px);
+      box-shadow: 0 10px 28px rgba(251, 191, 36, 0.22);
+    }
+    .menu-btn:hover::after {
+      transform: translateX(4px);
+      opacity: 1;
+    }
+    .menu-btn.primary {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.82), rgba(234, 88, 12, 0.72));
+      border-color: rgba(254, 240, 138, 0.8);
+    }
+    .menu-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 問名字畫面 */
+    #screen-name {
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 72% 28%, rgba(253, 214, 140, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 25% 78%, rgba(147, 197, 253, 0.12) 0%, transparent 50%),
+        linear-gradient(155deg, #161d2e 0%, #1e293b 52%, #131926 100%);
+    }
+    .glass-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 2.2rem 2rem;
+      border-radius: 20px;
+      background: rgba(20, 27, 45, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      text-align: center;
+    }
+    .name-prompt {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #fef3c7;
+      margin-bottom: 1.5rem;
+    }
+    #player-name-input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+      outline: none;
+      margin-bottom: 1.4rem;
+      user-select: text;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #player-name-input:focus {
+      border-color: #fde68a;
+      box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.25);
+    }
+    .name-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .btn-action {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 0.82rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .btn-action:active { transform: scale(0.96); }
+    .btn-confirm {
+      flex: 1;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1e1b18;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+    }
+
+    /* 遊戲主舞台 */
+    #screen-game {
+      z-index: 30;
+      background: #0f172a;
+    }
+    #camera-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      transform-origin: center center;
+      pointer-events: none;
+    }
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .scene-bg.active { opacity: 1; }
+    .scene-bg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 奶蛋立繪 */
+    #character-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: clamp(120px, 22vh, 210px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(24px) scale(0.92);
+      transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+    }
+    #character-layer.visible {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .naidan-wrapper {
+      position: relative;
+      width: clamp(190px, 32vw, 310px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: breathe 3.4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .holy-aura {
+      position: absolute;
+      width: 175%;
+      height: 145%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.72) 0%, rgba(251, 191, 36, 0.32) 38%, rgba(251, 191, 36, 0) 72%);
+      animation: auraPulse 2.8s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.85; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .naidan-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 16px 28px rgba(245, 158, 11, 0.45));
+    }
+
+    /* 錄取通知書 */
+    #notice-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1rem clamp(150px, 26vh, 230px);
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transform: scale(0.75) translateY(20px);
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #notice-overlay.visible {
+      display: flex;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .notice-card {
+      width: min(560px, 92vw);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 3px #facc15;
+    }
+
+    /* 白閃與震動 */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+    }
+    .do-flash { animation: whiteFlash 0.55s ease-out forwards; }
+    @keyframes whiteFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .do-shake { animation: bumpShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    @keyframes bumpShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-14px, 8px, 0) rotate(-0.8deg); }
+      30% { transform: translate3d(14px, -10px, 0) rotate(0.8deg); }
+      45% { transform: translate3d(-10px, -6px, 0) rotate(-0.5deg); }
+      60% { transform: translate3d(10px, 6px, 0) rotate(0.4deg); }
+      75% { transform: translate3d(-6px, 3px, 0); }
+    }
+    .do-run-away { animation: runAwayZoomShake 2.1s ease-in forwards; }
+    @keyframes runAwayZoomShake {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      12% { transform: scale(1.05) translate3d(-6px, -6px, 0); }
+      24% { transform: scale(1.10) translate3d(6px, 4px, 0); }
+      36% { transform: scale(1.14) translate3d(-7px, -7px, 0); }
+      48% { transform: scale(1.18) translate3d(7px, 5px, 0); }
+      60% { transform: scale(1.22) translate3d(-6px, -8px, 0); }
+      72% { transform: scale(1.26) translate3d(6px, 6px, 0); }
+      84% { transform: scale(1.31) translate3d(-5px, -5px, 0); }
+      100% { transform: scale(1.35) translate3d(0, 0, 0); }
+    }
+
+    /* +1000$ 與金幣 */
+    #money-fx-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: clamp(120px, 22vh, 200px);
+      pointer-events: none;
+      z-index: 22;
+      opacity: 0;
+    }
+    #money-fx-layer.visible {
+      display: flex;
+      opacity: 1;
+    }
+    .money-big-text {
+      font-size: clamp(3.5rem, 11vw, 7rem);
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.04em;
+      text-shadow: 0 6px 0 #a16207, 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 40px rgba(250, 204, 21, 0.85);
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    #money-fx-layer.visible .money-big-text {
+      animation: moneyPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes moneyPop {
+      0% { transform: scale(0.3) translateY(30px); opacity: 0; }
+      60% { transform: scale(1.12) translateY(-8px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    #coin-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 21;
+    }
+    .coin {
+      position: absolute;
+      top: -30px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #facc15 55%, #b45309 100%);
+      border: 2px solid #fef9c3;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      animation: coinDrop linear forwards;
+    }
+    @keyframes coinDrop {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translate3d(var(--dx), 110vh, 0) rotate(720deg); opacity: 0; }
+    }
+
+    /* 背景點擊推進層 */
+    #click-advance-zone {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      cursor: pointer;
+    }
+
+    /* 第二、三幕角色立繪層 */
+    #chalkboard-eggs { transition: opacity 2.2s ease; }
+    #chalkboard-eggs.erased { opacity: 0; }
+
+    #teacher-layer,
+    #frog-front-layer,
+    #frog-back-layer,
+    #frog-laugh-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: clamp(100px, 18vh, 175px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 6;
+    }
+    #teacher-layer.visible,
+    #frog-front-layer.visible,
+    #frog-back-layer.visible,
+    #frog-laugh-layer.visible {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #teacher-layer.side {
+      justify-content: flex-start;
+      padding-left: clamp(1rem, 6vw, 5rem);
+      transform: scale(0.88) translateY(12px);
+    }
+    .teacher-svg {
+      width: clamp(180px, 28vw, 285px);
+      height: auto;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.45));
+    }
+    .frog-svg {
+      width: clamp(210px, 34vw, 340px);
+      height: auto;
+      filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.45));
+    }
+    .frog-turn-in { animation: frogTurn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes frogTurn {
+      0% { transform: scaleX(0.15) scale(0.96); opacity: 0.5; }
+      55% { transform: scaleX(1.06) scale(1.02); opacity: 1; }
+      100% { transform: scaleX(1) scale(1); opacity: 1; }
+    }
+    .laugh-shake { animation: laughBounce 0.22s ease-in-out infinite alternate; }
+    @keyframes laughBounce {
+      0% { transform: translateY(0) rotate(-2.2deg) scale(1, 1); }
+      100% { transform: translateY(-12px) rotate(2.2deg) scale(1.04, 0.96); }
+    }
+
+    #frog-back-layer {
+      padding-bottom: 0;
+      align-items: flex-end;
+      z-index: 8;
+    }
+    .frog-back-seat-wrap {
+      position: relative;
+      width: clamp(320px, 58vw, 560px);
+      display: flex;
+      justify-content: center;
+      margin-bottom: clamp(10px, 3vh, 36px);
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55));
+    }
+
+    /* 局部特寫運鏡層 */
+    #closeup-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 23;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: clamp(120px, 22vh, 200px);
+      background: rgba(8, 12, 22, 0.72);
+      pointer-events: none;
+    }
+    #closeup-layer.active { display: flex; }
+    .closeup-frame {
+      position: relative;
+      width: min(420px, 82vw);
+      height: min(300px, 46vh);
+      overflow: hidden;
+      border-radius: 16px;
+      border: 2px solid rgba(253, 224, 71, 0.7);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 36px rgba(250, 204, 21, 0.25);
+      background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+    }
+    .closeup-pan-svg {
+      position: absolute;
+      left: 50%;
+      width: 118%;
+      height: auto;
+      transform: translateX(-50%);
+    }
+    .closeup-label {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fde68a;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+    }
+    .pan-feet { animation: panFeet 1.85s ease-in-out forwards; }
+    @keyframes panFeet { 0% { bottom: -18%; } 100% { bottom: -2%; } }
+    .pan-body { animation: panBody 1.85s ease-in-out forwards; }
+    @keyframes panBody { 0% { bottom: -66%; } 100% { bottom: -40%; } }
+    .pan-head { animation: panHead 1.85s ease-in-out forwards; }
+    @keyframes panHead { 0% { bottom: -84%; } 100% { bottom: -108%; } }
+
+    .do-heartbeat { animation: heartbeatZoom 0.72s ease-in-out infinite; }
+    @keyframes heartbeatZoom {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.035); }
+      28% { transform: scale(1.008); }
+      42% { transform: scale(1.028); }
+      70% { transform: scale(1); }
+    }
+
+    /* 告白愛心與花瓣層 */
+    #love-fx-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      background: radial-gradient(circle at center, rgba(244, 114, 182, 0.24) 0%, rgba(251, 207, 232, 0.16) 55%, transparent 100%);
+      overflow: hidden;
+    }
+    #love-fx-layer.active { opacity: 1; }
+    .love-heart {
+      position: absolute;
+      bottom: -36px;
+      font-size: 26px;
+      color: #f472b6;
+      filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.85));
+      animation: floatHeart linear infinite;
+    }
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.95; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(-108vh) scale(1.25) rotate(24deg); opacity: 0; }
+    }
+    .pink-bubble {
+      position: absolute;
+      bottom: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85) 0%, rgba(251, 207, 232, 0.45) 38%, rgba(244, 114, 182, 0.22) 72%, rgba(236, 72, 153, 0.08) 100%);
+      border: 1.5px solid rgba(255, 228, 240, 0.72);
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatBubble linear infinite;
+    }
+    .pink-bubble .bubble-heart {
+      color: #ff4d8d;
+      font-size: 52%;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(255, 77, 141, 0.95), 0 0 18px rgba(255, 182, 213, 0.85);
+      animation: heartBubbleBeat 0.72s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes heartBubbleBeat {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      14% { transform: scale(1.32) rotate(-4deg); }
+      28% { transform: scale(1.04) rotate(3deg); }
+      42% { transform: scale(1.24) rotate(-2deg); }
+      70% { transform: scale(1) rotate(0deg); }
+    }
+    .heartbeat-center-aura {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(8rem, 26vw, 16rem);
+      color: rgba(255, 105, 180, 0.24);
+      filter: drop-shadow(0 0 42px rgba(244, 114, 182, 0.65));
+      pointer-events: none;
+      animation: centerHeartPulse 0.72s ease-in-out infinite;
+    }
+    @keyframes centerHeartPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.45; }
+      14% { transform: translate(-50%, -50%) scale(1.22); opacity: 0.9; }
+      28% { transform: translate(-50%, -50%) scale(1.02); opacity: 0.6; }
+      42% { transform: translate(-50%, -50%) scale(1.16); opacity: 0.82; }
+      70% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.45; }
+    }
+    @keyframes floatBubble {
+      0% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+      12% { opacity: 0.92; }
+      50% { transform: translate3d(18px, -55vh, 0) scale(1.02); opacity: 0.85; }
+      88% { opacity: 0.78; }
+      100% { transform: translate3d(-14px, -112vh, 0) scale(1.15); opacity: 0; }
+    }
+
+    /* 第三幕：暗角壓迫、右側只探出頭的奶蛙、球賽快切層 */
+    #creep-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+      background: radial-gradient(circle at center, transparent 22%, rgba(8, 0, 12, 0.78) 78%, rgba(0, 0, 0, 0.95) 100%);
+      z-index: 16;
+    }
+    #creep-vignette.active { opacity: 1; }
+
+    #peek-frog-head {
+      position: absolute;
+      right: -210px;
+      top: 38%;
+      transform: translateY(-50%) rotate(-10deg);
+      width: clamp(130px, 18vw, 185px);
+      z-index: 32;
+      cursor: pointer;
+      transition: right 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+      filter: drop-shadow(-8px 6px 20px rgba(0, 0, 0, 0.85));
+      pointer-events: none;
+      display: none;
+    }
+    #peek-frog-head.peek-in {
+      display: block;
+      right: -36px;
+      pointer-events: auto;
+    }
+    #peek-frog-head.peek-fast-out {
+      display: block;
+      right: -220px;
+      transition: right 0.16s ease-in;
+      pointer-events: none;
+    }
+    #peek-frog-head.peek-slow-out {
+      display: block;
+      right: -220px;
+      transition: right 0.95s ease-in;
+      pointer-events: none;
+    }
+
+    #match-cut-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      display: none;
+      background: #0f172a;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #match-cut-layer.active { display: block; }
+    #match-cut-layer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .cut-badge {
+      position: absolute;
+      top: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.45rem 1.4rem;
+      border-radius: 999px;
+      background: rgba(185, 28, 28, 0.88);
+      border: 2px solid #fef08a;
+      color: #fefce8;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      z-index: 2;
+    }
+
+    /* 選擇分支層（固定佔位 + 四分五裂） */
+    #choices-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1rem;
+      padding: 1.5rem 1.5rem clamp(140px, 24vh, 220px);
+      background: rgba(10, 14, 26, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    #choices-overlay.active { display: flex; }
+    .choice-slot {
+      position: relative;
+      width: min(420px, 90vw);
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .choice-btn {
+      width: 100%;
+      padding: 1.05rem 1.6rem;
+      border-radius: 14px;
+      border: 1.5px solid rgba(253, 230, 138, 0.65);
+      background: linear-gradient(135deg, rgba(20, 28, 48, 0.92), rgba(30, 41, 66, 0.9));
+      color: #fefce8;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: all 0.22s ease;
+    }
+    .choice-btn:hover, .choice-btn:active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.92));
+      color: #1c1917;
+      border-color: #fef08a;
+      transform: scale(1.03);
+    }
+    .choice-btn.shattered {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .choice-slot.is-shattered::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(248, 113, 113, 0.35);
+      background:
+        linear-gradient(128deg, transparent 36%, rgba(255, 255, 255, 0.14) 37%, transparent 38.5%),
+        linear-gradient(42deg, transparent 58%, rgba(255, 255, 255, 0.12) 59%, transparent 60.5%),
+        rgba(30, 10, 14, 0.28);
+      pointer-events: none;
+    }
+    .choice-slot.is-shattered::after {
+      content: "✕ 已四分五裂";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-2deg);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(248, 113, 113, 0.65);
+      letter-spacing: 0.16em;
+      pointer-events: none;
+    }
+    .choice-btn.running {
+      position: fixed !important;
+      z-index: 75 !important;
+      width: min(300px, 78vw) !important;
+      transition: left 0.16s ease-out, top 0.16s ease-out !important;
+    }
+    .shatter-container {
+      position: fixed;
+      z-index: 99;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .shatter-piece {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(135deg, rgba(20, 28, 48, 0.94), rgba(30, 41, 66, 0.92));
+      color: #fefce8;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.55), 0 0 10px rgba(186, 230, 253, 0.55);
+      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.65));
+      will-change: transform, opacity;
+    }
+
+    /* 病嬌 A：紅暗故障洗版層 */
+    #yandere-glitch-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 85;
+      display: none;
+      overflow: hidden;
+      background: rgba(85, 0, 14, 0.72);
+      backdrop-filter: contrast(1.6) saturate(1.8);
+      pointer-events: none;
+    }
+    #yandere-glitch-layer.active {
+      display: block;
+      pointer-events: auto;
+      animation: glitchBgFlash 0.16s infinite;
+    }
+    @keyframes glitchBgFlash {
+      0%, 100% { background: rgba(75, 0, 12, 0.76); }
+      50% { background: rgba(145, 0, 24, 0.62); }
+    }
+    .yandere-word {
+      position: absolute;
+      color: #ff2a4b;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 18px rgba(255, 0, 40, 0.95), 3px 3px 0 #1f0004;
+      white-space: nowrap;
+      animation: yandereShake 0.12s infinite;
+    }
+    @keyframes yandereShake {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(-5px, 4px) scale(1.03); }
+      50% { transform: translate(5px, -3px) scale(0.98); }
+      75% { transform: translate(-4px, -4px) scale(1.02); }
+      100% { transform: translate(4px, 3px) scale(1); }
+    }
+
+    /* 病嬌 B：全黑凝視之眼層 */
+    #yandere-eyes-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      background: #000000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      pointer-events: none;
+    }
+    #yandere-eyes-layer.active {
+      display: flex;
+      pointer-events: auto;
+    }
+    #yandere-eyes-svg {
+      width: min(460px, 88vw);
+      height: auto;
+      opacity: 0;
+      transform: scaleY(0.1);
+      transition: opacity 0.6s ease, transform 0.7s ease;
+    }
+    #yandere-eyes-svg.open {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+    #yandere-eyes-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: #ffffff;
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-align: center;
+      text-shadow: 0 0 28px rgba(255, 255, 255, 0.55), 0 0 10px rgba(220, 38, 38, 0.6);
+      pointer-events: none;
+    }
+
+    /* 純黑轉場黑屏 */
+    #act-transition {
+      position: absolute;
+      inset: 0;
+      z-index: 95;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+    #act-transition.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 浪漫過場 CG 存檔點 */
+    #cg-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 88;
+      display: none;
+      background: #1a1026;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    #cg-screen.active { display: block; }
+    #cg-screen svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    #cg-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .cg-aura-pulse {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 235, 245, 0.25) 0%, rgba(244, 114, 182, 0.1) 50%, transparent 75%);
+      animation: cgBreath 3.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes cgBreath {
+      0%, 100% { opacity: 0.55; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .cg-title-mark {
+      position: absolute;
+      right: clamp(1.2rem, 4vw, 3.2rem);
+      bottom: clamp(1.2rem, 4vh, 2.5rem);
+      text-align: right;
+      color: #fff7fb;
+      text-shadow: 0 4px 20px rgba(131, 24, 67, 0.85), 0 0 24px rgba(244, 114, 182, 0.7);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .cg-title-mark .cg-sub {
+      font-size: 0.88rem;
+      letter-spacing: 0.22em;
+      color: #fbcfe8;
+      margin-bottom: 0.3rem;
+    }
+    .cg-title-mark .cg-name {
+      font-size: clamp(1.4rem, 3.5vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+    .cg-toolbar {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      z-index: 4;
+    }
+    .cg-badge {
+      position: absolute;
+      left: 1.2rem;
+      top: 1.2rem;
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(131, 24, 67, 0.65);
+      border: 1px solid rgba(251, 207, 232, 0.65);
+      color: #fce7f3;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* 對話框與功能列 */
+    #dialogue-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 0 clamp(0.75rem, 3vw, 2.5rem) clamp(0.75rem, 2.5vh, 1.5rem);
+      pointer-events: none;
+    }
+    .dialogue-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      pointer-events: auto;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+    .tool-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      padding: 0.34rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .tool-btn:hover {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: rgba(253, 230, 138, 0.75);
+      color: #fef3c7;
+    }
+    .tool-btn.active {
+      background: rgba(245, 158, 11, 0.85);
+      border-color: #fde68a;
+      color: #1c1917;
+    }
+    #dialogue-box {
+      position: relative;
+      min-height: clamp(128px, 19vh, 165px);
+      padding: 1.55rem clamp(1.1rem, 3vw, 2rem) 1.25rem;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(16, 22, 38, 0.84) 0%, rgba(12, 16, 28, 0.9) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+    #speaker-tag {
+      position: absolute;
+      top: -18px;
+      left: 1.25rem;
+      padding: 0.3rem 1.2rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1e1b18;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+      border: 1.5px solid #fef3c7;
+    }
+    #speaker-tag.hidden { display: none; }
+    #dialogue-text {
+      font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+      line-height: 1.72;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      word-break: break-word;
+    }
+    #dialogue-text.inner-thought {
+      font-style: italic;
+      color: #bae6fd;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.45);
+    }
+    #dialogue-text.narration {
+      color: #fde68a;
+      font-weight: 600;
+    }
+    #dialogue-text.love-confession {
+      font-size: clamp(1.75rem, 4.4vw, 2.75rem) !important;
+      font-weight: 900 !important;
+      text-align: center;
+      background: linear-gradient(90deg, #ff7eb3 0%, #ff758c 45%, #fda4af 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.85));
+      letter-spacing: 0.14em;
+    }
+    #dialogue-text.yandere-threat {
+      font-size: clamp(1.9rem, 5vw, 3.2rem) !important;
+      font-weight: 900 !important;
+      text-align: center;
+      color: #ef4444 !important;
+      text-shadow: 0 0 18px rgba(220, 38, 38, 0.9), 0 0 42px rgba(153, 27, 27, 0.85), 2px 2px 0 #1f0004;
+      letter-spacing: 0.22em;
+    }
+    #next-indicator {
+      position: absolute;
+      right: 1.2rem;
+      bottom: 0.7rem;
+      font-size: 0.95rem;
+      color: #fde047;
+      animation: bounceIndicator 1s ease-in-out infinite;
+    }
+    @keyframes bounceIndicator {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(4px); opacity: 0.5; }
+    }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(8, 12, 22, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 500px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: rgba(18, 25, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.4rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #fde68a;
+    }
+    .modal-body {
+      padding: 1.3rem 1.4rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .speed-group { display: flex; gap: 0.4rem; }
+    .speed-btn {
+      padding: 0.35rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.6);
+      color: #e2e8f0;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: #f59e0b;
+      border-color: #fde68a;
+      color: #1c1917;
+      font-weight: 700;
+    }
+    .log-entry {
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #f59e0b;
+    }
+    .log-speaker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 0.25rem;
+    }
+    .ending-item {
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .ending-item.unlocked {
+      border-color: rgba(253, 224, 71, 0.55);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    #toast {
+      position: absolute;
+      top: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 120;
+      padding: 0.55rem 1.3rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      color: #fef3c7;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 第四幕專屬特效與場景樣式 ===== */
+    #camera-flash-fx {
+      position: absolute;
+      inset: 0;
+      z-index: 86;
+      background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ffffff 16%, rgba(255, 255, 255, 0.94) 36%, rgba(255, 255, 255, 0.78) 68%, rgba(255, 255, 255, 0.45) 100%);
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+    #camera-flash-fx.active {
+      display: block;
+      animation: shutterFlash 0.52s ease-out forwards;
+    }
+    @keyframes shutterFlash {
+      0% { opacity: 1; }
+      18% { opacity: 0.96; }
+      40% { opacity: 0.65; }
+      100% { opacity: 0; }
+    }
+    .window-flash-icon {
+      position: absolute;
+      left: 50%;
+      top: 26%;
+      transform: translate(-50%, -50%) scale(0.5);
+      font-size: clamp(4.5rem, 12vw, 7.5rem);
+      line-height: 1;
+      filter: drop-shadow(0 0 24px #ffffff) drop-shadow(0 0 42px #fef08a);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #camera-flash-fx.active .window-flash-icon {
+      animation: windowSparkPop 0.52s ease-out forwards;
+    }
+    @keyframes windowSparkPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
+      22% { opacity: 1; transform: translate(-50%, -50%) scale(1.38); }
+      60% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
+    }
+
+    #eyelid-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+    #eyelid-overlay.active {
+      display: block;
+    }
+    .eyelid-top, .eyelid-bottom {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: #000000;
+    }
+    .eyelid-top { top: 0; transform: translateY(-100%); }
+    .eyelid-bottom { bottom: 0; transform: translateY(100%); }
+
+    #eyelid-overlay.closing .eyelid-top {
+      animation: lidTopClose 3.8s ease-in-out forwards;
+    }
+    #eyelid-overlay.closing .eyelid-bottom {
+      animation: lidBottomClose 3.8s ease-in-out forwards;
+    }
+    @keyframes lidTopClose {
+      0%   { transform: translateY(-100%); }
+      22%  { transform: translateY(-32%); }
+      40%  { transform: translateY(-68%); }
+      58%  { transform: translateY(-16%); }
+      74%  { transform: translateY(-48%); }
+      88%  { transform: translateY(-8%); }
+      100% { transform: translateY(0%); }
+    }
+    @keyframes lidBottomClose {
+      0%   { transform: translateY(100%); }
+      22%  { transform: translateY(32%); }
+      40%  { transform: translateY(68%); }
+      58%  { transform: translateY(16%); }
+      74%  { transform: translateY(48%); }
+      88%  { transform: translateY(8%); }
+      100% { transform: translateY(0%); }
+    }
+
+    #dialogue-text.act4-big-white {
+      font-size: clamp(2rem, 5.2vw, 3.3rem) !important;
+      font-weight: 900 !important;
+      text-align: center;
+      color: #ef4444 !important;
+      letter-spacing: 0.28em !important;
+      text-shadow: 0 0 24px rgba(239, 68, 68, 0.85), 0 0 42px rgba(185, 28, 28, 0.72);
+    }
+
+    #tbc-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 98;
+      background: #000000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    #tbc-overlay.active {
+      display: flex;
+      animation: tbcFadeIn 1.4s ease forwards;
+    }
+    @keyframes tbcFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .tbc-text {
+      color: #ffffff;
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.4);
+    }
+    .tbc-hint {
+      margin-top: 1.4rem;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 0.92rem;
+      letter-spacing: 0.12em;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 1. 標題畫面 -->
+    <section id="screen-title" class="screen active">
+      <svg class="title-bg-svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2b2657"/>
+            <stop offset="28%" stop-color="#7c3a6e"/>
+            <stop offset="56%" stop-color="#d66564"/>
+            <stop offset="80%" stop-color="#f6a26c"/>
+            <stop offset="100%" stop-color="#ffe4a3"/>
+          </linearGradient>
+          <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fffef2" stop-opacity="1"/>
+            <stop offset="30%" stop-color="#fde08a" stop-opacity="0.75"/>
+            <stop offset="70%" stop-color="#fb923c" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="35%" stop-color="#a24c6b"/>
+            <stop offset="100%" stop-color="#2b254a"/>
+          </linearGradient>
+          <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c344f"/>
+            <stop offset="100%" stop-color="#191627"/>
+          </linearGradient>
+        </defs>
+        <rect width="1440" height="520" fill="url(#duskSky)"/>
+        <circle cx="1010" cy="390" r="240" fill="url(#sunGlow)"/>
+        <circle cx="1010" cy="390" r="64" fill="#fff7cc"/>
+        <ellipse cx="420" cy="190" rx="190" ry="22" fill="#f9a8a8" opacity="0.48"/>
+        <ellipse cx="640" cy="145" rx="150" ry="18" fill="#fde68a" opacity="0.38"/>
+        <ellipse cx="1180" cy="220" rx="180" ry="20" fill="#fed7aa" opacity="0.45"/>
+        <path d="M0 445 Q280 390 540 435 Q810 470 1090 420 Q1290 395 1440 430 L1440 480 L0 480 Z" fill="#462d57" opacity="0.72"/>
+        <rect y="445" width="1440" height="165" fill="url(#seaGrad)"/>
+        <g fill="#fef08a" opacity="0.65">
+          <rect x="945" y="458" width="130" height="4" rx="2"/>
+          <rect x="910" y="472" width="195" height="5" rx="2.5"/>
+          <rect x="935" y="490" width="150" height="4" rx="2"/>
+          <rect x="890" y="510" width="235" height="5" rx="2.5" opacity="0.7"/>
+        </g>
+        <rect y="555" width="1440" height="18" fill="#231c36"/>
+        <rect y="573" width="1440" height="237" fill="url(#roadGrad)"/>
+        <path d="M620 573 L960 810" stroke="#e2e8f0" stroke-width="5" opacity="0.35"/>
+        <g transform="translate(650, 514)">
+          <rect width="290" height="44" rx="5" fill="#1e293b"/>
+          <rect x="0" y="28" width="290" height="7" fill="#facc15" opacity="0.82"/>
+          <g fill="#fef08a" opacity="0.88">
+            <rect x="18" y="9" width="32" height="14" rx="2"/>
+            <rect x="62" y="9" width="32" height="14" rx="2"/>
+            <rect x="106" y="9" width="32" height="14" rx="2"/>
+            <rect x="150" y="9" width="32" height="14" rx="2"/>
+            <rect x="194" y="9" width="32" height="14" rx="2"/>
+            <rect x="238" y="9" width="32" height="14" rx="2"/>
+          </g>
+        </g>
+        <g stroke="#1b1629" stroke-linecap="round">
+          <line x1="1270" y1="60" x2="1270" y2="660" stroke-width="14"/>
+          <line x1="1195" y1="125" x2="1345" y2="125" stroke-width="8"/>
+          <path d="M0 95 Q640 235 1200 125" fill="none" stroke-width="2.2" opacity="0.62"/>
+        </g>
+        <g transform="translate(1065, 365)">
+          <rect x="34" y="0" width="16" height="260" fill="#e2e8f0"/>
+          <rect x="34" y="40" width="16" height="24" fill="#ef4444"/>
+          <rect x="34" y="90" width="16" height="24" fill="#ef4444"/>
+          <rect x="34" y="140" width="16" height="24" fill="#ef4444"/>
+          <g transform="translate(42, 46)">
+            <rect x="-46" y="-8" width="92" height="16" rx="2" fill="#f8fafc" stroke="#dc2626" stroke-width="2.5" transform="rotate(35)"/>
+            <rect x="-46" y="-8" width="92" height="16" rx="2" fill="#f8fafc" stroke="#dc2626" stroke-width="2.5" transform="rotate(-35)"/>
+          </g>
+          <circle cx="14" cy="108" r="11" fill="#1e293b"/>
+          <circle cx="14" cy="108" r="7.5" fill="#ef4444"/>
+          <circle cx="70" cy="108" r="11" fill="#1e293b"/>
+          <circle cx="70" cy="108" r="7.5" fill="#991b1b"/>
+          <g transform="translate(-260, 212) rotate(-5)">
+            <rect width="310" height="12" rx="4" fill="#facc15"/>
+            <g fill="#dc2626">
+              <rect x="26" width="28" height="12"/>
+              <rect x="86" width="28" height="12"/>
+              <rect x="146" width="28" height="12"/>
+              <rect x="206" width="28" height="12"/>
+              <rect x="266" width="28" height="12"/>
+            </g>
+          </g>
+        </g>
+        <g>
+          <path d="M-20 40 Q150 95 280 35" stroke="#2d1b2e" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <circle cx="55" cy="40" r="88" fill="#fda4af" opacity="0.88"/>
+          <circle cx="145" cy="24" r="74" fill="#fbcfe8" opacity="0.9"/>
+          <circle cx="220" cy="60" r="56" fill="#f9a8d4" opacity="0.82"/>
+          <circle cx="110" cy="96" r="62" fill="#f472b6" opacity="0.72"/>
+          <circle cx="30" cy="115" r="52" fill="#fecdd3" opacity="0.85"/>
+        </g>
+        <g opacity="0.86">
+          <circle cx="1370" cy="50" r="95" fill="#fda4af"/>
+          <circle cx="1280" cy="18" r="68" fill="#fbcfe8"/>
+          <circle cx="1340" cy="128" r="50" fill="#f9a8d4"/>
+        </g>
+      </svg>
+      <div class="title-vignette"></div>
+      <div id="sakura-layer"></div>
+      <div class="title-content">
+        <h1 class="game-title serif-jp">
+          <span class="line-1">糟糕！</span>
+          <span class="line-2">我與奶蛙相戀了！</span>
+        </h1>
+        <div class="title-divider"></div>
+        <nav class="title-menu">
+          <button type="button" id="btn-start" class="menu-btn primary">開始遊戲</button>
+          <button type="button" id="btn-continue" class="menu-btn">繼續遊戲</button>
+          <button type="button" id="btn-gallery" class="menu-btn">結局圖鑑</button>
+          <button type="button" id="btn-config" class="menu-btn">設定</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 2. 問名字畫面 -->
+    <section id="screen-name" class="screen">
+      <div class="glass-card">
+        <h2 class="name-prompt serif-jp">請問你的名字是？</h2>
+        <input id="player-name-input" type="text" maxlength="10" placeholder="未填寫將預設為「秋秋」" />
+        <div class="name-actions">
+          <button type="button" id="btn-name-back" class="btn-action btn-ghost">返回</button>
+          <button type="button" id="btn-name-confirm" class="btn-action btn-confirm">確定開始</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 遊戲主畫面 -->
+    <section id="screen-game" class="screen">
+      <div id="camera-stage">
+        <!-- 背景：奶娃大學 -->
+        <div id="bg-campus" class="scene-bg active">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="campusSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="55%" stop-color="#bae6fd"/>
+                <stop offset="100%" stop-color="#fef9c3"/>
+              </linearGradient>
+              <radialGradient id="sun2pm" cx="76%" cy="22%" r="36%">
+                <stop offset="0%" stop-color="#fffbeb" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#fde047" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="walkway" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e7e5e4"/>
+                <stop offset="100%" stop-color="#a8a29e"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="490" fill="url(#campusSky)"/>
+            <rect width="1440" height="490" fill="url(#sun2pm)"/>
+            <g fill="#ffffff" opacity="0.85">
+              <ellipse cx="260" cy="125" rx="125" ry="26"/>
+              <ellipse cx="340" cy="112" rx="85" ry="22"/>
+              <ellipse cx="1060" cy="108" rx="140" ry="24"/>
+              <ellipse cx="1140" cy="124" rx="90" ry="18"/>
+            </g>
+            <g transform="translate(460, 240)">
+              <rect x="215" y="-95" width="90" height="145" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+              <polygon points="205,-95 260,-152 315,-95" fill="#1e3a8a"/>
+              <circle cx="260" cy="-52" r="22" fill="#fefce8" stroke="#1e3a8a" stroke-width="4"/>
+              <line x1="260" y1="-52" x2="260" y2="-66" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              <line x1="260" y1="-52" x2="272" y2="-45" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              <rect x="0" y="30" width="520" height="185" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="0" y="18" width="520" height="16" fill="#1e40af"/>
+              <g fill="#93c5fd" opacity="0.8">
+                <rect x="36" y="60" width="44" height="36" rx="3"/>
+                <rect x="102" y="60" width="44" height="36" rx="3"/>
+                <rect x="168" y="60" width="44" height="36" rx="3"/>
+                <rect x="308" y="60" width="44" height="36" rx="3"/>
+                <rect x="374" y="60" width="44" height="36" rx="3"/>
+                <rect x="440" y="60" width="44" height="36" rx="3"/>
+                <rect x="36" y="114" width="44" height="36" rx="3"/>
+                <rect x="102" y="114" width="44" height="36" rx="3"/>
+                <rect x="168" y="114" width="44" height="36" rx="3"/>
+                <rect x="308" y="114" width="44" height="36" rx="3"/>
+                <rect x="374" y="114" width="44" height="36" rx="3"/>
+                <rect x="440" y="114" width="44" height="36" rx="3"/>
+              </g>
+              <rect x="225" y="128" width="70" height="87" fill="#1e3a8a"/>
+              <rect x="195" y="-5" width="130" height="30" rx="5" fill="#1e3a8a" stroke="#facc15" stroke-width="2"/>
+              <text x="260" y="16" text-anchor="middle" font-size="16" font-weight="900" fill="#fef08a" letter-spacing="3">奶娃大學</text>
+            </g>
+            <polygon points="0,455 560,455 160,810 0,810" fill="#4ade80"/>
+            <polygon points="1440,455 880,455 1280,810 1440,810" fill="#22c55e"/>
+            <polygon points="560,455 880,455 1300,810 140,810" fill="url(#walkway)"/>
+            <g stroke="#d6d3d1" stroke-width="2" opacity="0.65">
+              <line x1="720" y1="455" x2="720" y2="810"/>
+              <line x1="480" y1="535" x2="960" y2="535"/>
+              <line x1="360" y1="620" x2="1080" y2="620"/>
+              <line x1="220" y1="715" x2="1220" y2="715"/>
+            </g>
+            <g>
+              <rect x="145" y="300" width="32" height="310" fill="#78350f"/>
+              <rect x="355" y="340" width="24" height="220" fill="#78350f"/>
+              <circle cx="150" cy="255" r="145" fill="#22c55e"/>
+              <circle cx="290" cy="295" r="110" fill="#16a34a"/>
+              <circle cx="75" cy="310" r="105" fill="#15803d"/>
+            </g>
+            <g>
+              <rect x="1250" y="295" width="32" height="315" fill="#78350f"/>
+              <rect x="1045" y="340" width="24" height="220" fill="#78350f"/>
+              <circle cx="1280" cy="245" r="150" fill="#16a34a"/>
+              <circle cx="1140" cy="290" r="115" fill="#22c55e"/>
+              <circle cx="1370" cy="305" r="105" fill="#166534"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 尋物背景 1~3 與錢包 -->
+        <div id="bg-search-1" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#14532d"/>
+            <circle cx="240" cy="520" r="280" fill="#16a34a"/>
+            <circle cx="620" cy="580" r="320" fill="#22c55e"/>
+            <circle cx="1040" cy="540" r="300" fill="#15803d"/>
+            <circle cx="1320" cy="480" r="260" fill="#16a34a"/>
+            <text x="720" y="330" text-anchor="middle" font-size="64" font-weight="900" fill="#fef08a" letter-spacing="8">正在翻找草叢⋯</text>
+          </svg>
+        </div>
+        <div id="bg-search-2" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#1e293b"/>
+            <g transform="translate(520, 210)">
+              <rect x="60" y="40" width="280" height="310" rx="45" fill="#2563eb" stroke="#1e3a8a" stroke-width="10"/>
+              <rect x="95" y="190" width="210" height="120" rx="18" fill="#1d4ed8" stroke="#60a5fa" stroke-width="4"/>
+              <line x1="95" y1="215" x2="305" y2="215" stroke="#facc15" stroke-width="8" stroke-dasharray="12 8"/>
+              <path d="M140 40 C140 -20 260 -20 260 40" fill="none" stroke="#1e3a8a" stroke-width="14"/>
+            </g>
+            <text x="720" y="160" text-anchor="middle" font-size="60" font-weight="900" fill="#bae6fd" letter-spacing="8">翻找書包裡⋯</text>
+          </svg>
+        </div>
+        <div id="bg-search-3" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#334155"/>
+            <rect y="520" width="1440" height="290" fill="#1e293b"/>
+            <rect x="260" y="290" width="920" height="55" rx="8" fill="#92400e"/>
+            <rect x="330" y="345" width="42" height="230" fill="#451a03"/>
+            <rect x="1068" y="345" width="42" height="230" fill="#451a03"/>
+            <text x="720" y="220" text-anchor="middle" font-size="60" font-weight="900" fill="#fed7aa" letter-spacing="8">看看椅子下面⋯</text>
+          </svg>
+        </div>
+        <div id="bg-wallet" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="stoneFloor" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="50%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+              <linearGradient id="leatherGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#92400e"/>
+                <stop offset="55%" stop-color="#78350f"/>
+                <stop offset="100%" stop-color="#451a03"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="810" fill="url(#stoneFloor)"/>
+            <g stroke="#1e293b" stroke-width="5" opacity="0.55">
+              <line x1="0" y1="220" x2="1440" y2="220"/>
+              <line x1="0" y1="480" x2="1440" y2="480"/>
+              <line x1="380" y1="0" x2="380" y2="810"/>
+              <line x1="980" y1="0" x2="980" y2="810"/>
+            </g>
+            <ellipse cx="735" cy="435" rx="235" ry="70" fill="#0f172a" opacity="0.55"/>
+            <g transform="translate(720, 360) rotate(-12)">
+              <rect x="-80" y="-120" width="210" height="100" rx="6" fill="#60a5fa" stroke="#1e3a8a" stroke-width="3" transform="rotate(10)"/>
+              <rect x="-66" y="-108" width="182" height="76" rx="3" fill="none" stroke="#dbeafe" stroke-width="2" transform="rotate(10)"/>
+              <text x="26" y="-68" text-anchor="middle" font-size="30" font-weight="900" fill="#eff6ff" transform="rotate(10)">1000</text>
+              <rect x="-195" y="-95" width="390" height="205" rx="22" fill="url(#leatherGrad)" stroke="#451a03" stroke-width="6"/>
+              <rect x="-175" y="-75" width="350" height="165" rx="14" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="10 8" opacity="0.75"/>
+              <rect x="115" y="-26" width="90" height="52" rx="12" fill="#52200a" stroke="#451a03" stroke-width="4"/>
+              <circle cx="145" cy="0" r="10" fill="#facc15" stroke="#713f12" stroke-width="2"/>
+            </g>
+            <g fill="#fef08a">
+              <path d="M510 210 L518 232 L540 240 L518 248 L510 270 L502 248 L480 240 L502 232 Z"/>
+              <path d="M980 420 L986 436 L1002 442 L986 448 L980 464 L974 448 L958 442 L974 436 Z"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 第二幕：教室 -->
+        <div id="bg-classroom" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef3c7"/>
+                <stop offset="65%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#f5d0a9"/>
+              </linearGradient>
+              <linearGradient id="boardGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#14532d"/>
+                <stop offset="55%" stop-color="#166534"/>
+                <stop offset="100%" stop-color="#0f3d21"/>
+              </linearGradient>
+              <linearGradient id="woodDesk" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#b45309"/>
+                <stop offset="100%" stop-color="#78350f"/>
+              </linearGradient>
+              <linearGradient id="sunShaft" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="810" fill="url(#wallGrad)"/>
+            <g>
+              <rect x="0" y="95" width="210" height="390" fill="#bae6fd" stroke="#92400e" stroke-width="10"/>
+              <line x1="105" y1="95" x2="105" y2="485" stroke="#92400e" stroke-width="8"/>
+              <line x1="0" y1="285" x2="210" y2="285" stroke="#92400e" stroke-width="8"/>
+              <polygon points="210,95 920,660 210,810" fill="url(#sunShaft)"/>
+            </g>
+            <g transform="translate(720, 96)">
+              <circle r="34" fill="#ffffff" stroke="#78350f" stroke-width="5"/>
+              <line x1="0" y1="0" x2="0" y2="-22" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="16" y2="10" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(275, 165)">
+              <rect width="890" height="315" rx="8" fill="url(#boardGrad)" stroke="#78350f" stroke-width="12"/>
+              <rect x="-10" y="308" width="910" height="16" rx="4" fill="#92400e"/>
+              <g id="chalkboard-eggs" opacity="0.92" fill="#f8fafc" font-family="Noto Sans TC, sans-serif">
+                <text x="48" y="68" font-size="22" opacity="0.82">∫ (3x² + 2x) dx = x³ + x² + C</text>
+                <text x="48" y="116" font-size="22" opacity="0.78">ax² + bx + c = 0</text>
+                <text x="48" y="160" font-size="20" opacity="0.72">x = (-b ± √(b² - 4ac)) / 2a</text>
+                <text x="48" y="218" font-size="20" opacity="0.75">sin²θ + cos²θ = 1</text>
+                <g transform="translate(650, 52)" stroke="#e2e8f0" stroke-width="2.5" fill="none" opacity="0.75">
+                  <polygon points="10,120 130,120 130,20"/>
+                  <rect x="112" y="102" width="18" height="18"/>
+                  <circle cx="155" cy="70" r="36" opacity="0.55"/>
+                </g>
+                <text x="640" y="215" font-size="19" opacity="0.72">lim (sin x / x) = 1</text>
+                <text x="290" y="270" font-size="15" font-weight="600" letter-spacing="1.5" fill="#fef9c3" opacity="0.62">馮元是世界上最好看的人</text>
+                <text x="545" y="288" font-size="14" font-weight="600" letter-spacing="1.5" fill="#fbcfe8" opacity="0.62">曾云廷跟趙雨凡99</text>
+              </g>
+            </g>
+            <rect x="570" y="510" width="300" height="115" rx="6" fill="url(#woodDesk)" stroke="#451a03" stroke-width="4"/>
+            <rect x="550" y="498" width="340" height="22" rx="4" fill="#d97706" stroke="#451a03" stroke-width="3"/>
+            <rect y="605" width="1440" height="205" fill="#d6b48c"/>
+            <g stroke="#b8926a" stroke-width="2" opacity="0.65">
+              <line x1="0" y1="650" x2="1440" y2="650"/>
+              <line x1="0" y1="705" x2="1440" y2="705"/>
+              <line x1="0" y1="765" x2="1440" y2="765"/>
+            </g>
+            <g fill="#92400e" stroke="#451a03" stroke-width="3">
+              <rect x="90" y="645" width="260" height="24" rx="4"/>
+              <rect x="115" y="669" width="16" height="141"/>
+              <rect x="309" y="669" width="16" height="141"/>
+              <rect x="1090" y="645" width="260" height="24" rx="4"/>
+              <rect x="1115" y="669" width="16" height="141"/>
+              <rect x="1309" y="669" width="16" height="141"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 第三幕：純淨走廊（無奶蛙） -->
+        <div id="bg-corridor" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="corrFloor" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e5dccb"/>
+                <stop offset="100%" stop-color="#b8a88d"/>
+              </linearGradient>
+              <linearGradient id="corrWall" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+              <linearGradient id="corrCeiling" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#f1f5f9"/>
+              </linearGradient>
+              <linearGradient id="corrSun" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.46"/>
+                <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 1440,0 880,310 560,310" fill="url(#corrCeiling)"/>
+            <polygon points="560,310 880,310 880,470 560,470" fill="#bae6fd"/>
+            <polygon points="0,810 560,470 880,470 1440,810" fill="url(#corrFloor)"/>
+            <polygon points="0,0 560,310 560,470 0,810" fill="#fde68a"/>
+            <g fill="#bae6fd" stroke="#78350f" stroke-width="6">
+              <polygon points="40,95 215,180 215,435 40,565"/>
+              <polygon points="245,195 390,255 390,445 245,485"/>
+              <polygon points="415,265 520,305 520,455 415,468"/>
+            </g>
+            <polygon points="40,565 520,455 920,660 220,810" fill="url(#corrSun)"/>
+            <polygon points="1440,0 880,310 880,470 1440,810" fill="url(#corrWall)"/>
+            <g fill="#92400e" stroke="#451a03" stroke-width="4" opacity="0.88">
+              <polygon points="1180,145 1350,55 1350,740 1180,625"/>
+              <polygon points="980,255 1110,185 1110,585 980,520"/>
+            </g>
+            <polygon points="620,115 820,115 790,142 650,142" fill="#ffffff" opacity="0.92"/>
+            <polygon points="650,210 790,210 772,226 668,226" fill="#ffffff" opacity="0.85"/>
+            <g stroke="#9a8c76" stroke-width="2" opacity="0.45">
+              <line x1="720" y1="470" x2="720" y2="810"/>
+              <line x1="395" y1="568" x2="1045" y2="568"/>
+              <line x1="210" y1="680" x2="1230" y2="680"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 第三幕：戶外遠景籃球場（無奶蛙） -->
+        <div id="bg-outdoor" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="440" fill="url(#campusSky)"/>
+            <circle cx="1180" cy="145" r="58" fill="#fef9c3"/>
+            <rect y="420" width="1440" height="390" fill="#4ade80"/>
+            <polygon points="320,810 560,475 880,475 1120,810" fill="#cbd5e1"/>
+            <g transform="translate(360, 385)">
+              <polygon points="80,155 640,155 720,40 0,40" fill="#ea580c" stroke="#f8fafc" stroke-width="4"/>
+              <line x1="360" y1="40" x2="360" y2="155" stroke="#ffffff" stroke-width="3"/>
+              <ellipse cx="360" cy="96" rx="54" ry="22" fill="none" stroke="#ffffff" stroke-width="3"/>
+              <rect x="65" y="10" width="6" height="58" fill="#475569"/>
+              <rect x="52" y="2" width="32" height="22" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+              <rect x="649" y="10" width="6" height="58" fill="#475569"/>
+              <rect x="636" y="2" width="32" height="22" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+              <g fill="#334155">
+                <circle cx="-12" cy="52" r="10"/><rect x="-20" y="62" width="16" height="28" rx="4"/>
+                <circle cx="14" cy="40" r="9"/><rect x="6" y="50" width="16" height="24" rx="4"/>
+                <circle cx="95" cy="24" r="8"/><rect x="88" y="32" width="14" height="20" rx="3"/>
+                <circle cx="135" cy="22" r="8"/><rect x="128" y="30" width="14" height="20" rx="3"/>
+                <circle cx="185" cy="24" r="8"/><rect x="178" y="32" width="14" height="20" rx="3"/>
+                <circle cx="245" cy="20" r="8"/><rect x="238" y="28" width="14" height="20" rx="3"/>
+                <circle cx="310" cy="22" r="8"/><rect x="303" y="30" width="14" height="20" rx="3"/>
+                <circle cx="420" cy="20" r="8"/><rect x="413" y="28" width="14" height="20" rx="3"/>
+                <circle cx="475" cy="22" r="8"/><rect x="468" y="30" width="14" height="20" rx="3"/>
+                <circle cx="535" cy="24" r="8"/><rect x="528" y="32" width="14" height="20" rx="3"/>
+                <circle cx="595" cy="22" r="8"/><rect x="588" y="30" width="14" height="20" rx="3"/>
+                <circle cx="715" cy="46" r="10"/><rect x="707" y="56" width="16" height="26" rx="4"/>
+                <circle cx="742" cy="64" r="11"/><rect x="733" y="75" width="18" height="30" rx="4"/>
+                <circle cx="118" cy="164" r="12"/><rect x="108" y="176" width="20" height="34" rx="5"/>
+                <circle cx="164" cy="168" r="11"/><rect x="155" y="180" width="18" height="32" rx="5"/>
+                <circle cx="555" cy="166" r="11"/><rect x="546" y="178" width="18" height="32" rx="5"/>
+                <circle cx="612" cy="162" r="12"/><rect x="602" y="174" width="20" height="34" rx="5"/>
+              </g>
+            </g>
+            <g>
+              <circle cx="140" cy="300" r="125" fill="#16a34a"/>
+              <circle cx="1310" cy="295" r="130" fill="#15803d"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 第三幕：俯瞰籃球場（無奶蛙） -->
+        <div id="bg-court" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="220" fill="#38bdf8"/>
+            <rect y="210" width="1440" height="600" fill="#1e293b"/>
+            <polygon points="150,240 1290,240 1420,760 20,760" fill="#ea580c" stroke="#f8fafc" stroke-width="6"/>
+            <polygon points="150,240 720,240 720,760 20,760" fill="#b91c1c" opacity="0.55"/>
+            <polygon points="720,240 1290,240 1420,760 720,760" fill="#1d4ed8" opacity="0.55"/>
+            <line x1="720" y1="240" x2="720" y2="760" stroke="#ffffff" stroke-width="6"/>
+            <ellipse cx="720" cy="495" rx="115" ry="72" fill="none" stroke="#ffffff" stroke-width="6"/>
+            <polygon points="118,370 340,370 315,610 62,610" fill="none" stroke="#fef08a" stroke-width="5"/>
+            <polygon points="1322,370 1100,370 1125,610 1378,610" fill="none" stroke="#fef08a" stroke-width="5"/>
+            <circle cx="170" cy="490" r="18" fill="none" stroke="#fb923c" stroke-width="5"/>
+            <circle cx="1270" cy="490" r="18" fill="none" stroke="#fb923c" stroke-width="5"/>
+            <rect x="255" y="135" width="210" height="54" rx="12" fill="#dc2626" stroke="#fef08a" stroke-width="3"/>
+            <text x="360" y="170" text-anchor="middle" font-size="26" font-weight="900" fill="#ffffff" letter-spacing="3">紅隊・奶蛙</text>
+            <rect x="975" y="135" width="210" height="54" rx="12" fill="#2563eb" stroke="#bae6fd" stroke-width="3"/>
+            <text x="1080" y="170" text-anchor="middle" font-size="26" font-weight="900" fill="#ffffff" letter-spacing="3">藍隊・奶蛋</text>
+            <rect y="756" width="1440" height="54" fill="#0f172a" opacity="0.88"/>
+          </svg>
+        </div>
+
+        <!-- 第四幕：家裡明亮房間 -->
+        <div id="bg-room-bright" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#fff7ed"/>
+            <rect y="540" width="1440" height="270" fill="#d6b48c"/>
+            <rect x="140" y="120" width="320" height="260" fill="#bae6fd" stroke="#92400e" stroke-width="14"/>
+            <line x1="300" y1="120" x2="300" y2="380" stroke="#92400e" stroke-width="10"/>
+            <line x1="140" y1="250" x2="460" y2="250" stroke="#92400e" stroke-width="10"/>
+            <rect x="860" y="420" width="460" height="210" rx="18" fill="#ffffff" stroke="#bcaaa4" stroke-width="6"/>
+            <rect x="860" y="465" width="460" height="145" rx="14" fill="#fecdd3"/>
+            <rect x="895" y="392" width="130" height="50" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="3"/>
+            <rect x="520" y="460" width="220" height="120" fill="#a1887f"/>
+            <rect x="595" y="375" width="72" height="85" rx="12" fill="#fef08a"/>
+          </svg>
+        </div>
+
+        <!-- 第四幕：霧氣浴室（含窗戶） -->
+        <div id="bg-bathroom" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#cfe3ea"/>
+            <rect x="400" y="38" width="640" height="360" fill="#1e293b" stroke="#f8fafc" stroke-width="22"/>
+            <g opacity="0.72">
+              <ellipse cx="720" cy="245" rx="68" ry="82" fill="#020617"/>
+              <path d="M615 398 C625 322 668 292 720 292 C772 292 815 322 825 398 Z" fill="#020617"/>
+              <circle cx="720" cy="238" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+              <circle cx="720" cy="238" r="6" fill="#e2e8f0" opacity="0.85"/>
+              <circle cx="715" cy="233" r="2.2" fill="#ffffff"/>
+            </g>
+            <line x1="720" y1="38" x2="720" y2="398" stroke="#f8fafc" stroke-width="14"/>
+            <line x1="400" y1="218" x2="1040" y2="218" stroke="#f8fafc" stroke-width="12"/>
+            <ellipse cx="720" cy="620" rx="520" ry="135" fill="#ffffff" stroke="#94a3b8" stroke-width="10"/>
+            <ellipse cx="720" cy="615" rx="465" ry="96" fill="#7dd3fc" opacity="0.68"/>
+            <rect width="1440" height="810" fill="#ffffff" opacity="0.22"/>
+            <circle cx="340" cy="430" r="180" fill="#ffffff" opacity="0.24"/>
+            <circle cx="1080" cy="390" r="210" fill="#ffffff" opacity="0.22"/>
+            <circle cx="720" cy="490" r="260" fill="#ffffff" opacity="0.2"/>
+          </svg>
+        </div>
+
+        <!-- 第四幕：深夜暗房 -->
+        <div id="bg-room-dark" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#0f172a"/>
+            <rect y="540" width="1440" height="270" fill="#090e1a"/>
+            <rect x="140" y="120" width="320" height="260" fill="#1e293b" stroke="#0f172a" stroke-width="14"/>
+            <rect x="860" y="420" width="460" height="210" rx="18" fill="#1f2937"/>
+            <rect x="860" y="465" width="460" height="145" rx="14" fill="#334155"/>
+            <rect x="895" y="392" width="130" height="50" rx="18" fill="#475569"/>
+          </svg>
+        </div>
+
+        <!-- 第四幕：躺在床上仰望天花板 -->
+        <div id="bg-ceiling" class="scene-bg">
+          <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="1440" height="810" fill="#0b101b"/>
+            <circle cx="720" cy="370" r="135" fill="#1e293b" stroke="#0f172a" stroke-width="12"/>
+            <circle cx="720" cy="370" r="52" fill="#334155" opacity="0.55"/>
+          </svg>
+        </div>
+
+        <!-- 第四幕：全黑背景 -->
+        <div id="bg-black" class="scene-bg" style="background:#000000;"></div>
+
+        <!-- 奶蛋立繪層 -->
+        <div id="character-layer">
+          <div class="naidan-wrapper">
+            <div class="holy-aura"></div>
+            <svg class="naidan-svg" viewBox="0 0 320 380" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="eggBody" cx="42%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="42%" stop-color="#facc15"/>
+                  <stop offset="82%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#ca8a04"/>
+                </radialGradient>
+                <radialGradient id="eggShade" cx="50%" cy="85%" r="55%">
+                  <stop offset="0%" stop-color="#a16207" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#a16207" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="eggHighlight" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="greenIris" cx="45%" cy="40%" r="55%">
+                  <stop offset="0%" stop-color="#86efac"/>
+                  <stop offset="65%" stop-color="#4ade80"/>
+                  <stop offset="100%" stop-color="#15803d"/>
+                </radialGradient>
+              </defs>
+              <path d="M160 28 C238 28 292 128 292 232 C292 318 240 358 160 358 C80 358 28 318 28 232 C28 128 82 28 160 28 Z" fill="url(#eggBody)"/>
+              <path d="M160 28 C238 28 292 128 292 232 C292 318 240 358 160 358 C80 358 28 318 28 232 C28 128 82 28 160 28 Z" fill="url(#eggShade)"/>
+              <ellipse cx="136" cy="84" rx="48" ry="26" fill="url(#eggHighlight)" transform="rotate(-14 136 84)"/>
+              <g transform="translate(116, 126)">
+                <ellipse rx="22" ry="25" fill="#166534"/>
+                <ellipse rx="19" ry="22" fill="url(#greenIris)"/>
+                <ellipse cx="2" cy="2" rx="11" ry="13" fill="#0f172a"/>
+                <circle cx="-5" cy="-6" r="4" fill="#ffffff"/>
+              </g>
+              <g transform="translate(204, 126)">
+                <ellipse rx="22" ry="25" fill="#166534"/>
+                <ellipse rx="19" ry="22" fill="url(#greenIris)"/>
+                <ellipse cx="-2" cy="2" rx="11" ry="13" fill="#0f172a"/>
+                <circle cx="-5" cy="-6" r="4" fill="#ffffff"/>
+              </g>
+              <path d="M128 172 Q160 184 192 172" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 錄取通知書 -->
+        <div id="notice-overlay">
+          <div class="notice-card">
+            <svg viewBox="0 0 800 540" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;">
+              <defs>
+                <linearGradient id="noticeRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#dc2626"/>
+                  <stop offset="50%" stop-color="#b91c1c"/>
+                  <stop offset="100%" stop-color="#991b1b"/>
+                </linearGradient>
+                <linearGradient id="noticeBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#2563eb"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+                <linearGradient id="goldTitle" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="55%" stop-color="#facc15"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <radialGradient id="frogYellow" cx="45%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="55%" stop-color="#facc15"/>
+                  <stop offset="100%" stop-color="#ca8a04"/>
+                </radialGradient>
+              </defs>
+              <rect width="800" height="540" fill="url(#noticeRed)"/>
+              <rect x="8" y="8" width="784" height="524" fill="none" stroke="#fde047" stroke-width="4" opacity="0.72"/>
+              <text x="400" y="96" text-anchor="middle" font-size="66" font-weight="900" letter-spacing="6" fill="url(#goldTitle)" stroke="#7f1d1d" stroke-width="4" paint-order="stroke">奶娃大學錄取通知</text>
+              <line x1="90" y1="118" x2="345" y2="118" stroke="#fef08a" stroke-width="2" opacity="0.8"/>
+              <line x1="455" y1="118" x2="710" y2="118" stroke="#fef08a" stroke-width="2" opacity="0.8"/>
+              <text x="400" y="126" text-anchor="middle" font-size="22" fill="#fef08a">★ ★ ★</text>
+              <text x="400" y="162" text-anchor="middle" font-size="28" font-weight="700" letter-spacing="2" fill="#ffffff">親愛的同學：祝賀你被奶娃大學正式錄取！</text>
+              <polygon points="105,192 758,192 695,446 42,446" fill="url(#noticeBlue)" stroke="#fef08a" stroke-width="6"/>
+              <polygon points="113,200 746,200 687,438 54,438" fill="none" stroke="#b45309" stroke-width="2"/>
+              <g transform="translate(88, 178)">
+                <path d="M98 62 C142 62 182 88 228 164 C248 198 258 232 262 262 L28 262 C26 226 38 194 64 166 C66 112 72 62 98 62 Z" fill="url(#frogYellow)"/>
+                <ellipse cx="148" cy="238" rx="68" ry="42" fill="#f5e6d3" opacity="0.78"/>
+                <path d="M72 192 Q56 232 108 242 L134 222 Q104 202 106 168 Z" fill="#eab308"/>
+                <path d="M84 134 C96 126 112 134 114 148 C116 162 102 174 88 172 C74 170 68 156 72 146 Z" fill="#6b7280"/>
+                <path d="M104 128 C112 122 122 128 120 138 C118 148 106 150 100 144 Z" fill="#4b5563"/>
+                <circle cx="98" cy="96" r="14" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+                <circle cx="99" cy="96" r="8" fill="#0f172a"/>
+                <circle cx="152" cy="84" r="15" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+                <circle cx="153" cy="84" r="8.5" fill="#0f172a"/>
+                <path d="M108 118 Q130 120 148 108" stroke="#451a03" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(558, 320)">
+                <circle r="112" fill="#ffffff" stroke="#b45309" stroke-width="5"/>
+                <circle r="102" fill="none" stroke="#facc15" stroke-width="2"/>
+                <g fill="#b45309">
+                  <ellipse cx="-78" cy="36" rx="10" ry="4.5" transform="rotate(-48 -78 36)"/>
+                  <ellipse cx="-68" cy="54" rx="10" ry="4.5" transform="rotate(-35 -68 54)"/>
+                  <ellipse cx="-52" cy="70" rx="10" ry="4.5" transform="rotate(-22 -52 70)"/>
+                  <ellipse cx="-32" cy="80" rx="10" ry="4.5" transform="rotate(-10 -32 80)"/>
+                  <ellipse cx="78" cy="36" rx="10" ry="4.5" transform="rotate(48 78 36)"/>
+                  <ellipse cx="68" cy="54" rx="10" ry="4.5" transform="rotate(35 68 54)"/>
+                  <ellipse cx="52" cy="70" rx="10" ry="4.5" transform="rotate(22 52 70)"/>
+                  <ellipse cx="32" cy="80" rx="10" ry="4.5" transform="rotate(10 32 80)"/>
+                </g>
+                <text x="0" y="92" text-anchor="middle" font-size="22" fill="#b45309">★</text>
+                <text x="-44" y="-58" text-anchor="middle" font-size="26" font-weight="900" fill="#92400e" transform="rotate(-28 -44 -58)">奶</text>
+                <text x="-12" y="-72" text-anchor="middle" font-size="26" font-weight="900" fill="#92400e" transform="rotate(-8 -12 -72)">娃</text>
+                <text x="22" y="-72" text-anchor="middle" font-size="26" font-weight="900" fill="#92400e" transform="rotate(12 22 -72)">大</text>
+                <text x="52" y="-54" text-anchor="middle" font-size="26" font-weight="900" fill="#92400e" transform="rotate(32 52 -54)">學</text>
+                <g transform="translate(-52, -46) scale(0.5)">
+                  <path d="M98 32 C152 32 198 78 214 166 L28 166 C34 92 58 32 98 32 Z" fill="url(#frogYellow)"/>
+                  <path d="M62 128 C78 118 96 128 96 144 C96 160 78 172 62 168 Z" fill="#6b7280"/>
+                  <circle cx="88" cy="78" r="15" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+                  <circle cx="90" cy="78" r="9" fill="#0f172a"/>
+                  <circle cx="148" cy="68" r="15" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+                  <circle cx="150" cy="68" r="9" fill="#0f172a"/>
+                  <path d="M96 106 Q122 108 144 96" stroke="#451a03" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </g>
+              </g>
+              <text x="48" y="498" font-size="26" font-weight="700" fill="#ffffff">新生報到時間：2026年9月1日</text>
+              <text x="538" y="498" font-size="26" font-weight="700" fill="#ffffff">校長簽名：</text>
+              <text x="668" y="502" font-size="38" font-weight="900" fill="#fef08a" transform="rotate(-4 668 502)">奶娃</text>
+            </svg>
+          </div>
+        </div>
+
+        <div id="flash-overlay"></div>
+
+        <!-- 老師立繪 -->
+        <div id="teacher-layer">
+          <svg class="teacher-svg" viewBox="0 0 320 430" xmlns="http://www.w3.org/2000/svg">
+            <path d="M72 425 L88 232 Q160 198 232 232 L248 425 Z" fill="#1e3a8a"/>
+            <path d="M122 214 L160 315 L198 214 Z" fill="#f8fafc"/>
+            <polygon points="154,232 166,232 172,300 160,315 148,300" fill="#b91c1c"/>
+            <rect x="184" y="295" width="92" height="118" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" transform="rotate(-10 230 354)"/>
+            <text x="230" y="346" text-anchor="middle" font-size="16" font-weight="900" fill="#334155" transform="rotate(-10 230 346)">P.67</text>
+            <rect x="142" y="182" width="36" height="44" rx="10" fill="#fde2c4"/>
+            <ellipse cx="160" cy="134" rx="64" ry="72" fill="#fde2c4"/>
+            <path d="M92 132 C86 68 122 38 164 40 C212 42 236 80 228 134 C216 106 198 92 162 94 C128 96 108 106 92 132 Z" fill="#334155"/>
+            <g stroke="#0f172a" stroke-width="4" fill="rgba(255,255,255,0.28)">
+              <rect x="112" y="118" width="40" height="24" rx="6"/>
+              <rect x="168" y="118" width="40" height="24" rx="6"/>
+              <line x1="152" y1="130" x2="168" y2="130"/>
+            </g>
+            <circle cx="132" cy="130" r="5" fill="#0f172a"/>
+            <circle cx="188" cy="130" r="5" fill="#0f172a"/>
+            <path d="M144 166 Q160 174 176 166" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 奶蛙正面立繪 -->
+        <div id="frog-front-layer">
+          <svg class="frog-svg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="nwFrontYellow" cx="42%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FFE869"/>
+                <stop offset="52%" stop-color="#FFD138"/>
+                <stop offset="100%" stop-color="#F4B41A"/>
+              </radialGradient>
+              <linearGradient id="nwFrontFoot" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a16207"/>
+                <stop offset="100%" stop-color="#57534e"/>
+              </linearGradient>
+            </defs>
+            <path d="M126 378 L118 468 L74 484 C62 488 64 504 82 504 L148 504 C156 504 162 496 158 482 L156 382 Z" fill="url(#nwFrontFoot)"/>
+            <path d="M234 378 L242 468 L286 484 C298 488 296 504 278 504 L212 504 C204 504 198 496 202 482 L204 382 Z" fill="url(#nwFrontFoot)"/>
+            <path d="M180 42 C226 42 246 78 248 134 C250 182 294 234 294 316 C294 382 244 416 180 416 C116 416 66 382 66 316 C66 234 110 182 112 134 C114 78 134 42 180 42 Z" fill="url(#nwFrontYellow)"/>
+            <ellipse cx="180" cy="306" rx="84" ry="88" fill="#fef3c7" opacity="0.86"/>
+            <g fill="url(#nwFrontFoot)">
+              <path d="M88 262 C72 288 86 322 126 326 L138 308 C112 300 106 280 112 262 Z"/>
+              <path d="M272 262 C288 288 274 322 234 326 L222 308 C248 300 254 280 248 262 Z"/>
+            </g>
+            <g transform="translate(148, 96)">
+              <circle r="24" fill="#166534"/>
+              <circle r="20" fill="#4ade80"/>
+              <circle cx="2" cy="2" r="11" fill="#0f172a"/>
+              <circle cx="-5" cy="-6" r="4" fill="#ffffff"/>
+            </g>
+            <g transform="translate(212, 96)">
+              <circle r="24" fill="#166534"/>
+              <circle r="20" fill="#4ade80"/>
+              <circle cx="-2" cy="2" r="11" fill="#0f172a"/>
+              <circle cx="-5" cy="-6" r="4" fill="#ffffff"/>
+            </g>
+            <path d="M152 136 Q180 144 208 136" stroke="#451a03" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 奶蛙捧腹大笑專用立繪 -->
+        <div id="frog-laugh-layer">
+          <svg class="frog-svg laugh-shake" viewBox="0 0 420 540" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="nwLaughYellow" cx="42%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FFE869"/>
+                <stop offset="52%" stop-color="#FFD138"/>
+                <stop offset="100%" stop-color="#F4B41A"/>
+              </radialGradient>
+              <linearGradient id="nwLaughFoot" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a16207"/>
+                <stop offset="100%" stop-color="#57534e"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#fde047" stroke-width="6" stroke-linecap="round" opacity="0.9">
+              <line x1="65" y1="95" x2="25" y2="62"/>
+              <line x1="58" y1="150" x2="12" y2="145"/>
+              <line x1="355" y1="95" x2="395" y2="62"/>
+              <line x1="362" y1="150" x2="408" y2="145"/>
+              <line x1="120" y1="50" x2="96" y2="16"/>
+              <line x1="300" y1="50" x2="324" y2="16"/>
+            </g>
+            <text x="58" y="218" font-size="38" font-weight="900" fill="#fde047" stroke="#78350f" stroke-width="3" transform="rotate(-14 58 218)">哈</text>
+            <text x="322" y="208" font-size="44" font-weight="900" fill="#fde047" stroke="#78350f" stroke-width="3" transform="rotate(14 322 208)">哈</text>
+            <path d="M150 388 L142 478 L98 494 C86 498 88 514 106 514 L172 514 C180 514 186 506 182 492 L180 392 Z" fill="url(#nwLaughFoot)"/>
+            <path d="M270 388 L278 478 L322 494 C334 498 332 514 314 514 L248 514 C240 514 234 506 238 492 L240 392 Z" fill="url(#nwLaughFoot)"/>
+            <path d="M210 58 C258 58 282 98 284 152 C286 202 330 250 330 332 C330 398 280 432 210 432 C140 432 90 398 90 332 C90 250 134 202 136 152 C138 98 162 58 210 58 Z" fill="url(#nwLaughYellow)"/>
+            <ellipse cx="210" cy="322" rx="90" ry="90" fill="#fef3c7" opacity="0.88"/>
+            <path d="M152 122 Q176 96 196 120" stroke="#1f2937" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M224 120 Q244 96 268 122" stroke="#1f2937" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <g transform="translate(210, 162)">
+              <path d="M-54 -14 Q0 -26 54 -14 Q48 48 0 48 Q-48 48 -54 -14 Z" fill="#450a0a" stroke="#7f1d1d" stroke-width="3"/>
+              <path d="M-48 -13 Q0 -23 48 -13 L42 -1 Q0 -9 -42 -1 Z" fill="#ffffff"/>
+              <ellipse cx="0" cy="28" rx="28" ry="15" fill="#fb7185"/>
+            </g>
+            <g fill="url(#nwLaughFoot)">
+              <path d="M108 268 C88 308 112 346 184 352 L192 324 C146 318 134 296 138 266 Z"/>
+              <path d="M312 268 C332 308 308 346 236 352 L228 324 C274 318 286 296 282 266 Z"/>
+              <ellipse cx="192" cy="336" rx="16" ry="8" transform="rotate(12 192 336)"/>
+              <ellipse cx="228" cy="336" rx="16" ry="8" transform="rotate(-12 228 336)"/>
+            </g>
+            <g transform="translate(310, 290) scale(0.75)">
+              <path d="M18 0 L92 0 L84 52 C80 76 30 76 26 52 Z" fill="#facc15" stroke="#b45309" stroke-width="4"/>
+              <path d="M18 10 C-8 10 -8 42 22 42" fill="none" stroke="#facc15" stroke-width="7"/>
+              <path d="M92 10 C118 10 118 42 88 42" fill="none" stroke="#facc15" stroke-width="7"/>
+              <rect x="46" y="70" width="18" height="28" fill="#eab308"/>
+              <rect x="28" y="96" width="54" height="14" rx="4" fill="#b45309"/>
+              <text x="55" y="42" text-anchor="middle" font-size="24" fill="#fffbeb">★</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 奶蛙背影（近距離前座課桌） -->
+        <div id="frog-back-layer">
+          <div class="frog-back-seat-wrap">
+            <svg viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+              <defs>
+                <radialGradient id="nwBackYellow" cx="45%" cy="32%" r="72%">
+                  <stop offset="0%" stop-color="#FFE869"/>
+                  <stop offset="52%" stop-color="#FFD138"/>
+                  <stop offset="100%" stop-color="#F4B41A"/>
+                </radialGradient>
+                <linearGradient id="nwBackFoot" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#a16207"/>
+                  <stop offset="100%" stop-color="#57534e"/>
+                </linearGradient>
+              </defs>
+              <path d="M126 378 L112 468 L62 486 C50 492 52 508 72 508 L142 508 L156 382 Z" fill="url(#nwBackFoot)"/>
+              <path d="M234 378 L248 468 L298 486 C310 492 308 508 288 508 L218 508 L204 382 Z" fill="url(#nwBackFoot)"/>
+              <path d="M180 34 C236 34 254 78 256 142 C258 194 308 248 308 326 C308 392 254 424 180 424 C106 424 52 392 52 326 C52 248 102 194 104 142 C106 78 124 34 180 34 Z" fill="url(#nwBackYellow)"/>
+              <path d="M68 248 C44 286 48 334 74 352 L96 338 C78 322 76 286 88 254 Z" fill="url(#nwBackFoot)"/>
+              <path d="M292 248 C316 286 312 334 286 352 L264 338 C282 322 284 286 272 254 Z" fill="url(#nwBackFoot)"/>
+              <rect x="-40" y="392" width="440" height="28" rx="6" fill="#92400e" stroke="#451a03" stroke-width="4"/>
+              <rect x="-20" y="420" width="400" height="100" fill="#78350f" opacity="0.92"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 局部特寫運鏡 -->
+        <div id="closeup-layer">
+          <div class="closeup-frame">
+            <svg id="closeup-svg" class="closeup-pan-svg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="nwCloseYellow" cx="42%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="#FFE869"/>
+                  <stop offset="52%" stop-color="#FFD138"/>
+                  <stop offset="100%" stop-color="#F4B41A"/>
+                </radialGradient>
+                <linearGradient id="nwCloseFoot" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#a16207"/>
+                  <stop offset="100%" stop-color="#57534e"/>
+                </linearGradient>
+              </defs>
+              <path d="M126 378 L118 468 L74 484 C62 488 64 504 82 504 L148 504 C156 504 162 496 158 482 L156 382 Z" fill="url(#nwCloseFoot)"/>
+              <path d="M234 378 L242 468 L286 484 C298 488 296 504 278 504 L212 504 C204 504 198 496 202 482 L204 382 Z" fill="url(#nwCloseFoot)"/>
+              <path d="M180 42 C226 42 246 78 248 134 C250 182 294 234 294 316 C294 382 244 416 180 416 C116 416 66 382 66 316 C66 234 110 182 112 134 C114 78 134 42 180 42 Z" fill="url(#nwCloseYellow)"/>
+              <ellipse cx="180" cy="306" rx="84" ry="88" fill="#fef3c7" opacity="0.86"/>
+              <g fill="url(#nwCloseFoot)">
+                <path d="M88 262 C72 288 86 322 126 326 L138 308 C112 300 106 280 112 262 Z"/>
+                <path d="M272 262 C288 288 274 322 234 326 L222 308 C248 300 254 280 248 262 Z"/>
+              </g>
+              <g transform="translate(148, 96)">
+                <circle r="24" fill="#166534"/>
+                <circle r="20" fill="#4ade80"/>
+                <circle cx="2" cy="2" r="11" fill="#0f172a"/>
+                <circle cx="-5" cy="-6" r="4" fill="#ffffff"/>
+              </g>
+              <g transform="translate(212, 96)">
+                <circle r="24" fill="#166534"/>
+                <circle r="20" fill="#4ade80"/>
+                <circle cx="-2" cy="2" r="11" fill="#0f172a"/>
+                <circle cx="-5" cy="-6" r="4" fill="#ffffff"/>
+              </g>
+              <path d="M152 136 Q180 144 208 136" stroke="#451a03" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div id="closeup-label" class="closeup-label">特寫</div>
+          </div>
+        </div>
+
+        <div id="creep-vignette"></div>
+
+        <div id="match-cut-layer">
+          <div id="cut-badge" class="cut-badge">紅隊快攻中！</div>
+          <div id="cut-svg-slot" style="width:100%;height:100%;"></div>
+        </div>
+
+        <div id="love-fx-layer"></div>
+        <div id="coin-layer"></div>
+        <div id="money-fx-layer">
+          <div class="money-big-text">+1000$</div>
+        </div>
+      </div>
+
+      <!-- B 分支：只從畫面右側邊緣探出頭直視玩家的奶蛙 -->
+      <div id="peek-frog-head" title="有人在看你⋯">
+        <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;">
+          <defs>
+            <radialGradient id="nwPeekYellow" cx="45%" cy="35%" r="72%">
+              <stop offset="0%" stop-color="#FFE869"/>
+              <stop offset="52%" stop-color="#FFD138"/>
+              <stop offset="100%" stop-color="#F4B41A"/>
+            </radialGradient>
+          </defs>
+          <path d="M220 18 C156 8 92 24 62 72 C42 104 42 146 66 174 C92 198 156 196 220 186 Z" fill="url(#nwPeekYellow)"/>
+          <g transform="translate(106, 92)">
+            <circle r="24" fill="#166534"/>
+            <circle r="20" fill="#4ade80"/>
+            <circle cx="-5" cy="0" r="11" fill="#0f172a"/>
+            <circle cx="-9" cy="-5" r="3.5" fill="#ffffff"/>
+          </g>
+          <g transform="translate(166, 92)">
+            <circle r="24" fill="#166534"/>
+            <circle r="20" fill="#4ade80"/>
+            <circle cx="-5" cy="0" r="11" fill="#0f172a"/>
+            <circle cx="-9" cy="-5" r="3.5" fill="#ffffff"/>
+          </g>
+          <path d="M104 138 Q138 144 174 136" stroke="#451a03" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div id="click-advance-zone"></div>
+
+      <div id="choices-overlay">
+        <div class="choice-slot"><button type="button" id="choice-a" class="choice-btn">A：不幫他找</button></div>
+        <div class="choice-slot"><button type="button" id="choice-b" class="choice-btn">B：幫他找</button></div>
+        <div class="choice-slot" id="choice-c-slot" style="display:none;"><button type="button" id="choice-c" class="choice-btn">C：奶蛙的後面</button></div>
+      </div>
+
+      <div id="yandere-glitch-layer"></div>
+
+      <div id="yandere-eyes-layer">
+        <svg id="yandere-eyes-svg" viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="eyeRedGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff1a3c"/>
+              <stop offset="55%" stop-color="#990016"/>
+              <stop offset="100%" stop-color="#1a0004"/>
+            </radialGradient>
+          </defs>
+          <g transform="translate(135, 90)">
+            <path d="M-95 0 Q0 -62 95 0 Q0 62 -95 0 Z" fill="#1f0206" stroke="#dc2626" stroke-width="3"/>
+            <circle r="36" fill="url(#eyeRedGlow)"/>
+            <circle r="13" fill="#000000"/>
+            <circle cx="-12" cy="-12" r="5" fill="#ffe4e6"/>
+          </g>
+          <g transform="translate(385, 90)">
+            <path d="M-95 0 Q0 -62 95 0 Q0 62 -95 0 Z" fill="#1f0206" stroke="#dc2626" stroke-width="3"/>
+            <circle r="36" fill="url(#eyeRedGlow)"/>
+            <circle r="13" fill="#000000"/>
+            <circle cx="-12" cy="-12" r="5" fill="#ffe4e6"/>
+          </g>
+        </svg>
+        <div id="yandere-eyes-text"></div>
+      </div>
+
+      <div id="act-transition"></div>
+
+      <!-- 第四幕專屬覆蓋層 -->
+      <div id="camera-flash-fx"><span class="window-flash-icon">⚡️</span></div>
+      <div id="eyelid-overlay">
+        <div class="eyelid-top"></div>
+        <div class="eyelid-bottom"></div>
+      </div>
+      <div id="tbc-overlay">
+        <div class="tbc-text">to be continued…</div>
+        <div class="tbc-hint">點擊畫面回到主畫面</div>
+      </div>
+
+      <!-- 浪漫過場 CG 存檔點 -->
+      <div id="cg-screen">
+        <div class="cg-aura-pulse"></div>
+        <div id="cg-fx-layer"></div>
+        <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cgBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fdf2f8"/>
+              <stop offset="40%" stop-color="#fbcfe8"/>
+              <stop offset="78%" stop-color="#c4b5fd"/>
+              <stop offset="100%" stop-color="#9333ea"/>
+            </linearGradient>
+            <radialGradient id="cgBokeh" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffdf5" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#fffdf5" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hoodieGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f5e6d3"/>
+              <stop offset="55%" stop-color="#e7d0b3"/>
+              <stop offset="100%" stop-color="#cbb08c"/>
+            </linearGradient>
+            <radialGradient id="nwCgYellow" cx="42%" cy="32%" r="72%">
+              <stop offset="0%" stop-color="#FFE869"/>
+              <stop offset="52%" stop-color="#FFD138"/>
+              <stop offset="100%" stop-color="#F4B41A"/>
+            </radialGradient>
+            <linearGradient id="nwCgFoot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a16207"/>
+              <stop offset="100%" stop-color="#57534e"/>
+            </linearGradient>
+          </defs>
+          <rect width="1440" height="810" fill="url(#cgBg)"/>
+          <circle cx="280" cy="180" r="180" fill="url(#cgBokeh)"/>
+          <circle cx="1180" cy="210" r="220" fill="url(#cgBokeh)"/>
+          <circle cx="980" cy="610" r="160" fill="url(#cgBokeh)"/>
+          <circle cx="380" cy="640" r="140" fill="url(#cgBokeh)"/>
+          <g fill="#ffffff" opacity="0.82">
+            <path d="M320 260 L328 286 L354 294 L328 302 L320 328 L312 302 L286 294 L312 286 Z"/>
+            <path d="M1110 150 L1116 170 L1136 176 L1116 182 L1110 202 L1104 182 L1084 176 L1104 170 Z"/>
+            <path d="M1060 440 L1068 462 L1090 470 L1068 478 L1060 500 L1052 478 L1030 470 L1052 462 Z"/>
+          </g>
+          <g transform="translate(720, 445)">
+            <path d="M-290 365 C-280 140 -220 -25 -95 -65 L95 -65 C220 -25 280 140 290 365 Z" fill="url(#hoodieGrad)" stroke="#a68a64" stroke-width="5"/>
+            <path d="M-155 -25 C-110 -120 110 -120 155 -25 C120 65 -120 65 -155 -25 Z" fill="#dfc4a0" stroke="#a68a64" stroke-width="4"/>
+            <path d="M-44 26 L-50 135" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+            <path d="M44 26 L54 128" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+            <path d="M-112 -10 C-118 -175 -65 -262 12 -262 C88 -262 135 -182 126 -10 C82 32 -68 32 -112 -10 Z" fill="url(#nwCgYellow)"/>
+            <circle cx="-36" cy="-146" r="28" fill="#166534"/>
+            <circle cx="-36" cy="-146" r="24" fill="#4ade80"/>
+            <circle cx="-32" cy="-144" r="13" fill="#0f172a"/>
+            <circle cx="-40" cy="-154" r="5" fill="#ffffff"/>
+            <circle cx="54" cy="-136" r="29" fill="#166534"/>
+            <circle cx="54" cy="-136" r="25" fill="#4ade80"/>
+            <circle cx="50" cy="-134" r="13" fill="#0f172a"/>
+            <circle cx="42" cy="-144" r="5" fill="#ffffff"/>
+            <g stroke="#18181b" stroke-width="11" fill="rgba(255,255,255,0.12)">
+              <rect x="-86" y="-176" width="96" height="62" rx="14" transform="rotate(4 -38 -145)"/>
+              <rect x="18" y="-168" width="96" height="62" rx="14" transform="rotate(4 66 -137)"/>
+              <line x1="8" y1="-144" x2="20" y2="-142"/>
+              <line x1="-86" y1="-156" x2="-112" y2="-140" stroke-width="9"/>
+            </g>
+            <path d="M-24 -76 Q14 -68 50 -78" stroke="#451a03" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M62 42 C108 18 142 -28 118 -56 C100 -78 72 -58 64 -26 C42 -42 18 -20 34 8 C46 28 54 36 62 42 Z" fill="url(#nwCgFoot)"/>
+          </g>
+        </svg>
+        <div class="cg-badge">CG 解鎖・2 秒後進入下一幕</div>
+        <div class="cg-toolbar">
+          <button type="button" id="cg-save-btn" class="tool-btn active">儲存進度</button>
+          <button type="button" id="cg-title-btn" class="tool-btn">返回標題</button>
+        </div>
+        <div class="cg-title-mark">
+          <div class="cg-sub">即將前往體育課</div>
+          <div class="cg-name serif-jp">糟糕！我與奶蛙相戀了！</div>
+        </div>
+      </div>
+
+      <!-- 對話框與功能列 -->
+      <div id="dialogue-wrapper">
+        <div class="dialogue-inner">
+          <div class="toolbar">
+            <button type="button" id="tool-save" class="tool-btn">儲存</button>
+            <button type="button" id="tool-load" class="tool-btn">讀取</button>
+            <button type="button" id="tool-log" class="tool-btn">紀錄</button>
+            <button type="button" id="tool-auto" class="tool-btn">自動</button>
+            <button type="button" id="tool-skip" class="tool-btn">跳過</button>
+            <button type="button" id="tool-sound" class="tool-btn">音效</button>
+            <button type="button" id="tool-title" class="tool-btn">標題</button>
+          </div>
+          <div id="dialogue-box">
+            <div id="speaker-tag" class="hidden"></div>
+            <div id="dialogue-text"></div>
+            <div id="next-indicator">▼</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 彈窗 -->
+    <div id="modal-config" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h3 class="modal-title">設定</h3>
+          <button type="button" class="tool-btn" data-close="modal-config">關閉</button>
+        </div>
+        <div class="modal-body">
+          <div class="config-row">
+            <span>音效開關</span>
+            <button type="button" id="cfg-sound-toggle" class="tool-btn active">開啟</button>
+          </div>
+          <div class="config-row">
+            <span>文字速度</span>
+            <div class="speed-group">
+              <button type="button" class="speed-btn" data-speed="70">慢</button>
+              <button type="button" class="speed-btn active" data-speed="35">中</button>
+              <button type="button" class="speed-btn" data-speed="14">快</button>
+            </div>
+          </div>
+          <div class="config-row">
+            <span>清除進度與結局紀錄</span>
+            <button type="button" id="cfg-reset-btn" class="tool-btn">重置存檔</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-log" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h3 class="modal-title">對話紀錄</h3>
+          <button type="button" class="tool-btn" data-close="modal-log">關閉</button>
+        </div>
+        <div id="log-list" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="modal-gallery" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h3 class="modal-title">結局圖鑑</h3>
+          <button type="button" class="tool-btn" data-close="modal-gallery">關閉</button>
+        </div>
+        <div id="gallery-list" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const SAVE_KEY = "naiwa_gal_save_v6";
+      const ENDINGS_KEY = "naiwa_gal_endings_v6";
+      const CONFIG_KEY = "naiwa_gal_config_v6";
+
+      const state = {
+        playerName: "秋秋",
+        stepId: "intro_1",
+        history: [],
+        isTyping: false,
+        fullText: "",
+        typingTimer: null,
+        autoMode: false,
+        autoTimer: null,
+        skipMode: false,
+        skipTimer: null,
+        locked: false,
+        soundEnabled: true,
+        textSpeed: 35,
+        unlockedEndings: {}
+      };
+
+      const screens = {
+        title: document.getElementById("screen-title"),
+        name: document.getElementById("screen-name"),
+        game: document.getElementById("screen-game")
+      };
+      const bgs = {
+        campus: document.getElementById("bg-campus"),
+        s1: document.getElementById("bg-search-1"),
+        s2: document.getElementById("bg-search-2"),
+        s3: document.getElementById("bg-search-3"),
+        wallet: document.getElementById("bg-wallet"),
+        classroom: document.getElementById("bg-classroom"),
+        corridor: document.getElementById("bg-corridor"),
+        outdoor: document.getElementById("bg-outdoor"),
+        court: document.getElementById("bg-court"),
+        room_bright: document.getElementById("bg-room-bright"),
+        bathroom: document.getElementById("bg-bathroom"),
+        room_dark: document.getElementById("bg-room-dark"),
+        ceiling: document.getElementById("bg-ceiling"),
+        black: document.getElementById("bg-black")
+      };
+
+      const cameraStage = document.getElementById("camera-stage");
+      const characterLayer = document.getElementById("character-layer");
+      const noticeOverlay = document.getElementById("notice-overlay");
+      const flashOverlay = document.getElementById("flash-overlay");
+      const moneyFxLayer = document.getElementById("money-fx-layer");
+      const coinLayer = document.getElementById("coin-layer");
+      const choicesOverlay = document.getElementById("choices-overlay");
+      const choiceABtn = document.getElementById("choice-a");
+      const choiceBBtn = document.getElementById("choice-b");
+      const choiceCBtn = document.getElementById("choice-c");
+      const choiceCSlot = document.getElementById("choice-c-slot");
+      const speakerTag = document.getElementById("speaker-tag");
+      const dialogueText = document.getElementById("dialogue-text");
+      const nextIndicator = document.getElementById("next-indicator");
+      const toastEl = document.getElementById("toast");
+
+      const teacherLayer = document.getElementById("teacher-layer");
+      const frogFrontLayer = document.getElementById("frog-front-layer");
+      const frogBackLayer = document.getElementById("frog-back-layer");
+      const frogLaughLayer = document.getElementById("frog-laugh-layer");
+      const chalkboardEggs = document.getElementById("chalkboard-eggs");
+      const yandereGlitchLayer = document.getElementById("yandere-glitch-layer");
+      const yandereEyesLayer = document.getElementById("yandere-eyes-layer");
+      const yandereEyesSvg = document.getElementById("yandere-eyes-svg");
+      const yandereEyesText = document.getElementById("yandere-eyes-text");
+      const actTransition = document.getElementById("act-transition");
+      const closeupLayer = document.getElementById("closeup-layer");
+      const closeupSvg = document.getElementById("closeup-svg");
+      const closeupLabel = document.getElementById("closeup-label");
+      const loveFxLayer = document.getElementById("love-fx-layer");
+      const cgScreen = document.getElementById("cg-screen");
+      const cgFxLayer = document.getElementById("cg-fx-layer");
+      const creepVignette = document.getElementById("creep-vignette");
+      const peekFrogHead = document.getElementById("peek-frog-head");
+      const matchCutLayer = document.getElementById("match-cut-layer");
+      const cutBadge = document.getElementById("cut-badge");
+      const cutSvgSlot = document.getElementById("cut-svg-slot");
+      const cameraFlashFx = document.getElementById("camera-flash-fx");
+      const eyelidOverlay = document.getElementById("eyelid-overlay");
+      const tbcOverlay = document.getElementById("tbc-overlay");
+
+      let seatEscapeCount = 0;
+      let seatAShattered = false;
+      let seatBShattered = false;
+      let cgAutoTimer = null;
+      let peekClicked = false;
+      let heartbeatTimer = null;
+      let toastTimer = null;
+
+      /* =========================================================
+         基礎工具函式
+      ========================================================= */
+      function switchScreen(name) {
+        Object.keys(screens).forEach((k) => {
+          if (screens[k]) screens[k].classList.toggle("active", k === name);
+        });
+      }
+
+      function setBg(name) {
+        Object.keys(bgs).forEach((k) => {
+          if (bgs[k]) bgs[k].classList.toggle("active", k === name);
+        });
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+      }
+
+      function createSakuraPetals() {
+        const layer = document.getElementById("sakura-layer");
+        if (!layer) return;
+        layer.innerHTML = "";
+        for (let i = 0; i < 22; i++) {
+          const p = document.createElement("div");
+          p.className = "petal";
+          const size = 9 + Math.random() * 10;
+          p.style.width = size + "px";
+          p.style.height = (size * 0.72) + "px";
+          p.style.left = (Math.random() * 105) + "vw";
+          p.style.animationDuration = (6.5 + Math.random() * 6) + "s";
+          p.style.animationDelay = (-Math.random() * 10) + "s";
+          layer.appendChild(p);
+        }
+      }
+
+      function spawnCoins() {
+        coinLayer.innerHTML = "";
+        for (let i = 0; i < 26; i++) {
+          const c = document.createElement("div");
+          c.className = "coin";
+          c.textContent = "$";
+          c.style.left = (8 + Math.random() * 84) + "vw";
+          c.style.setProperty("--dx", (-80 + Math.random() * 160) + "px");
+          c.style.animationDuration = (1.3 + Math.random() * 1.1) + "s";
+          c.style.animationDelay = (Math.random() * 0.45) + "s";
+          coinLayer.appendChild(c);
+        }
+      }
+
+      function spawnHearts() {
+        loveFxLayer.innerHTML = "";
+        const symbols = ["♡", "♥", "✿", "🌸"];
+        for (let i = 0; i < 24; i++) {
+          const h = document.createElement("div");
+          h.className = "love-heart";
+          h.textContent = symbols[i % symbols.length];
+          h.style.left = (4 + Math.random() * 92) + "vw";
+          h.style.fontSize = (20 + Math.random() * 20) + "px";
+          h.style.animationDuration = (3.4 + Math.random() * 3.2) + "s";
+          h.style.animationDelay = (-Math.random() * 3.5) + "s";
+          loveFxLayer.appendChild(h);
+        }
+      }
+
+      function spawnPinkBubbles() {
+        loveFxLayer.innerHTML = "";
+        const centerHeart = document.createElement("div");
+        centerHeart.className = "heartbeat-center-aura";
+        centerHeart.textContent = "♥";
+        loveFxLayer.appendChild(centerHeart);
+
+        const heartSymbols = ["♥", "♡"];
+        for (let i = 0; i < 20; i++) {
+          const b = document.createElement("div");
+          b.className = "pink-bubble";
+          const size = 28 + Math.random() * 52;
+          b.style.width = size + "px";
+          b.style.height = size + "px";
+          b.style.left = (2 + Math.random() * 92) + "vw";
+          b.style.animationDuration = (4.2 + Math.random() * 3.8) + "s";
+          b.style.animationDelay = (-Math.random() * 4.5) + "s";
+
+          const heart = document.createElement("span");
+          heart.className = "bubble-heart";
+          heart.textContent = heartSymbols[i % heartSymbols.length];
+          heart.style.animationDelay = (-Math.random() * 0.72) + "s";
+          b.appendChild(heart);
+
+          loveFxLayer.appendChild(b);
+        }
+        const sparkles = ["♥", "♡", "✦"];
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement("div");
+          s.className = "love-heart";
+          s.textContent = sparkles[i % sparkles.length];
+          s.style.left = (8 + Math.random() * 84) + "vw";
+          s.style.fontSize = (18 + Math.random() * 18) + "px";
+          s.style.animationDuration = (3.6 + Math.random() * 2.8) + "s";
+          s.style.animationDelay = (-Math.random() * 3.2) + "s";
+          loveFxLayer.appendChild(s);
+        }
+      }
+
+      function spawnCgParticles() {
+        cgFxLayer.innerHTML = "";
+        const symbols = ["♥", "♡", "🌸", "✦"];
+        for (let i = 0; i < 28; i++) {
+          const el = document.createElement("div");
+          el.className = "love-heart";
+          el.textContent = symbols[i % symbols.length];
+          el.style.left = (2 + Math.random() * 96) + "vw";
+          el.style.fontSize = (18 + Math.random() * 18) + "px";
+          el.style.animationDuration = (4 + Math.random() * 4) + "s";
+          el.style.animationDelay = (-Math.random() * 5) + "s";
+          cgFxLayer.appendChild(el);
+        }
+      }
+
+      function clearVisualEffects() {
+        flashOverlay.classList.remove("do-flash");
+        cameraStage.classList.remove("do-shake", "do-run-away", "do-heartbeat");
+        moneyFxLayer.classList.remove("visible");
+        coinLayer.innerHTML = "";
+        loveFxLayer.classList.remove("active");
+        loveFxLayer.innerHTML = "";
+        closeupLayer.classList.remove("active");
+        creepVignette.classList.remove("active");
+        peekFrogHead.classList.remove("peek-in", "peek-fast-out", "peek-slow-out");
+        matchCutLayer.classList.remove("active");
+        matchCutLayer.style.display = "none";
+        stopHeartbeatSfx();
+        cameraFlashFx.classList.remove("active");
+        eyelidOverlay.classList.remove("active", "closing");
+        tbcOverlay.classList.remove("active");
+      }
+
+      function syncSoundUI() {
+        const toolSound = document.getElementById("tool-sound");
+        const cfgToggle = document.getElementById("cfg-sound-toggle");
+        if (toolSound) {
+          toolSound.textContent = state.soundEnabled ? "音效" : "靜音";
+          toolSound.classList.toggle("active", !state.soundEnabled);
+        }
+        if (cfgToggle) {
+          cfgToggle.textContent = state.soundEnabled ? "開啟" : "關閉";
+          cfgToggle.classList.toggle("active", state.soundEnabled);
+        }
+      }
+
+      function syncSpeedUI() {
+        document.querySelectorAll(".speed-btn").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.speed) === state.textSpeed);
+        });
+      }
+
+      /* =========================================================
+         Web Audio API 音效
+      ========================================================= */
+      let audioCtx = null;
+      function playTone(freq, duration, type = "sine", volume = 0.08) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function playClickSfx() { playTone(660, 0.06, "triangle", 0.05); }
+      function playBumpSfx() { playTone(110, 0.28, "sawtooth", 0.14); }
+      function playBellSfx() {
+        [659.25, 523.25, 587.33, 392.0].forEach((n, i) => setTimeout(() => playTone(n, 0.55, "sine", 0.09), i * 380));
+      }
+      function playGlitchSfx() {
+        for (let i = 0; i < 6; i++) setTimeout(() => playTone(90 + Math.random() * 260, 0.08, "sawtooth", 0.1), i * 95);
+      }
+      function playShatterSfx() {
+        for (let i = 0; i < 10; i++) {
+          setTimeout(() => playTone(900 + Math.random() * 1900, 0.09 + Math.random() * 0.08, "triangle", 0.08), i * 24);
+        }
+      }
+      function playHolySfx() {
+        playTone(523.25, 0.5, "sine", 0.06);
+        setTimeout(() => playTone(659.25, 0.55, "sine", 0.06), 90);
+        setTimeout(() => playTone(783.99, 0.7, "sine", 0.06), 180);
+      }
+      function playCoinSfx() {
+        playTone(987.77, 0.14, "sine", 0.09);
+        setTimeout(() => playTone(1318.51, 0.35, "sine", 0.09), 90);
+      }
+      function playFoundWalletSfx() {
+        playTone(587.33, 0.16, "triangle", 0.1);
+        setTimeout(() => playTone(880.0, 0.18, "triangle", 0.1), 110);
+        setTimeout(() => playTone(1174.66, 0.42, "sine", 0.11), 220);
+      }
+      function playFootstepsAndKnockSfx() {
+        [0, 140, 270, 390, 500].forEach((d, idx) => setTimeout(() => playTone(95 + (idx % 2) * 18, 0.09, "triangle", 0.16), d));
+        [680, 900, 1120].forEach((d) => setTimeout(() => { playTone(155, 0.12, "square", 0.1); playTone(88, 0.16, "sine", 0.16); }, d));
+      }
+      function playBasketSwishSfx() {
+        playTone(220, 0.12, "triangle", 0.08);
+        setTimeout(() => playTone(440, 0.14, "sine", 0.05), 80);
+      }
+      function playWhistleCheerSfx() {
+        playTone(1800, 0.25, "sine", 0.08);
+        setTimeout(() => playTone(1950, 0.35, "sine", 0.08), 160);
+        setTimeout(() => playTone(523.25, 0.45, "triangle", 0.08), 420);
+        setTimeout(() => playTone(659.25, 0.55, "triangle", 0.08), 520);
+      }
+      function playCreepBassSfx() {
+        playTone(62, 1.8, "sawtooth", 0.06);
+        setTimeout(() => playTone(58, 1.6, "sine", 0.11), 120);
+      }
+      function playWhooshHideSfx() {
+        playTone(520, 0.08, "triangle", 0.09);
+        setTimeout(() => playTone(260, 0.1, "sine", 0.07), 50);
+      }
+      function playCgChimeSfx() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99];
+        notes.forEach((n, i) => setTimeout(() => playTone(n, 0.9, "sine", 0.06), i * 190));
+      }
+      function startHeartbeatSfx() {
+        stopHeartbeatSfx();
+        const beat = () => {
+          playTone(68, 0.12, "sine", 0.18);
+          setTimeout(() => playTone(56, 0.14, "sine", 0.14), 160);
+        };
+        beat();
+        heartbeatTimer = setInterval(beat, 720);
+      }
+      function stopHeartbeatSfx() {
+        if (heartbeatTimer) {
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
+        }
+      }
+      function playShutterSfx() {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+
+          // Helper for short filtered white noise burst ("ka" / "cha")
+          const playNoiseBurst = (startTime, duration, freq, vol) => {
+            const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(freq, startTime);
+            filter.Q.setValueAtTime(1.2, startTime);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(vol, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(startTime);
+            noise.stop(startTime + duration);
+          };
+
+          // Two-part mechanical camera shutter: "ka-cha"
+          playNoiseBurst(now, 0.045, 3200, 0.28);
+          playTone(1850, 0.025, "square", 0.12);
+          playNoiseBurst(now + 0.055, 0.075, 2200, 0.32);
+          setTimeout(() => playTone(920, 0.04, "triangle", 0.14), 55);
+        } catch (e) {}
+      }
+      function playMysterySfx1() {
+        playTone(190, 0.7, "sawtooth", 0.09);
+        setTimeout(() => playTone(120, 0.9, "sine", 0.13), 140);
+      }
+      function playMysterySfx2() {
+        playTone(880, 0.55, "sine", 0.07);
+        setTimeout(() => playTone(622.25, 0.75, "triangle", 0.09), 180);
+      }
+
+      /* =========================================================
+         病嬌特效：A 紅暗洗版 + 按鈕四分五裂（14塊不規則碎玻璃）
+      ========================================================= */
+      const SHATTER_POLYGONS = [
+        "0% 0%, 24% 0%, 18% 42%, 0% 34%",
+        "24% 0%, 52% 0%, 42% 36%, 18% 42%",
+        "52% 0%, 78% 0%, 66% 44%, 42% 36%",
+        "78% 0%, 100% 0%, 100% 38%, 66% 44%",
+        "0% 34%, 18% 42%, 26% 72%, 0% 68%",
+        "18% 42%, 42% 36%, 48% 66%, 26% 72%",
+        "42% 36%, 66% 44%, 60% 76%, 48% 66%",
+        "66% 44%, 100% 38%, 100% 72%, 60% 76%",
+        "0% 68%, 26% 72%, 20% 100%, 0% 100%",
+        "26% 72%, 48% 66%, 44% 100%, 20% 100%",
+        "48% 66%, 60% 76%, 68% 100%, 44% 100%",
+        "60% 76%, 100% 72%, 100% 100%, 68% 100%",
+        "28% 22%, 48% 18%, 38% 52%, 22% 48%",
+        "56% 18%, 74% 28%, 70% 56%, 52% 48%"
+      ];
+
+      function shatterButton(btn) {
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const slot = btn.closest(".choice-slot");
+        const container = document.createElement("div");
+        container.className = "shatter-container";
+        container.style.left = rect.left + "px";
+        container.style.top = rect.top + "px";
+        container.style.width = rect.width + "px";
+        container.style.height = rect.height + "px";
+
+        const label = btn.textContent;
+        SHATTER_POLYGONS.forEach((poly, i) => {
+          const piece = document.createElement("div");
+          piece.className = "shatter-piece";
+          piece.textContent = label;
+          piece.style.clipPath = `polygon(${poly})`;
+          piece.style.webkitClipPath = `polygon(${poly})`;
+          container.appendChild(piece);
+
+          const angle = ((i / SHATTER_POLYGONS.length) * Math.PI * 2) + (Math.random() - 0.5) * 0.5;
+          const dist = 70 + Math.random() * 140;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist + 140 + Math.random() * 130;
+          const rot = (Math.random() - 0.5) * 320;
+          requestAnimationFrame(() => {
+            piece.style.transition = `transform ${0.75 + Math.random() * 0.45}s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease-out`;
+            piece.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${0.65 + Math.random() * 0.3})`;
+            piece.style.opacity = "0";
+          });
+        });
+
+        document.body.appendChild(container);
+        btn.classList.add("shattered");
+        if (slot) slot.classList.add("is-shattered");
+        playShatterSfx();
+        setTimeout(() => container.remove(), 1400);
+      }
+
+      function triggerYandereGlitch() {
+        const words = ["為什麼選他", "我不好嗎？", "只能選我哦^^", "憑什麼對他這麼好", "我比較重要吧？", "最喜歡你了呦", "看著我"];
+        yandereGlitchLayer.innerHTML = "";
+        for (let i = 0; i < 20; i++) {
+          const w = document.createElement("div");
+          w.className = "yandere-word";
+          w.textContent = words[i % words.length];
+          w.style.left = (2 + Math.random() * 72) + "vw";
+          w.style.top = (4 + Math.random() * 82) + "vh";
+          w.style.fontSize = (22 + Math.random() * 34) + "px";
+          yandereGlitchLayer.appendChild(w);
+        }
+        playGlitchSfx();
+        yandereGlitchLayer.classList.add("active");
+        cameraStage.classList.add("do-shake");
+        setTimeout(() => {
+          yandereGlitchLayer.classList.remove("active");
+          yandereGlitchLayer.innerHTML = "";
+          cameraStage.classList.remove("do-shake");
+          seatAShattered = true;
+          shatterButton(choiceABtn);
+        }, 1450);
+      }
+
+      /* =========================================================
+         第三幕球賽快切圖庫
+      ========================================================= */
+      const PLAY_CUT_SVGS = [
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#991b1b"/><line x1="0" y1="620" x2="1440" y2="300" stroke="#fef08a" stroke-width="14" opacity="0.45"/><circle cx="720" cy="360" r="105" fill="#ea580c" stroke="#431407" stroke-width="12"/><path d="M615 360 Q720 410 825 360 M720 255 L720 465" stroke="#431407" stroke-width="8" fill="none"/><text x="720" y="610" text-anchor="middle" font-size="68" font-weight="900" fill="#fef08a" letter-spacing="8">紅隊抄截快攻！</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#1e3a8a"/><polygon points="0,0 1440,260 1440,420 0,160" fill="#60a5fa" opacity="0.25"/><circle cx="480" cy="340" r="88" fill="#fb923c" stroke="#431407" stroke-width="10"/><path d="M560 320 L1020 210" stroke="#fef08a" stroke-width="12" stroke-dasharray="28 18"/><text x="720" y="600" text-anchor="middle" font-size="64" font-weight="900" fill="#ffffff" letter-spacing="8">極速傳球！</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#7c2d12"/><circle cx="960" cy="280" r="95" fill="#ea580c" stroke="#431407" stroke-width="10"/><g stroke="#fde047" stroke-width="10" stroke-linecap="round"><line x1="200" y1="180" x2="780" y2="260"/><line x1="260" y1="360" x2="800" y2="300"/></g><text x="720" y="610" text-anchor="middle" font-size="66" font-weight="900" fill="#fde047" letter-spacing="8">起跳！滯空拉桿！</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#14532d"/><circle cx="720" cy="320" r="118" fill="#f97316" stroke="#431407" stroke-width="12"/><text x="720" y="600" text-anchor="middle" font-size="68" font-weight="900" fill="#ffffff" letter-spacing="8">全力衝刺！</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#b91c1c"/><circle cx="720" cy="340" r="180" fill="#facc15" opacity="0.28"/><text x="720" y="390" text-anchor="middle" font-size="112" font-weight="900" fill="#fef08a" stroke="#450a0a" stroke-width="6">紅隊 勝！</text></svg>`
+      ];
+
+      const SCORE_CUT_SVGS = [
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#1e293b"/><rect x="520" y="130" width="400" height="240" rx="14" fill="#ffffff" stroke="#dc2626" stroke-width="14"/><rect x="640" y="240" width="160" height="100" fill="none" stroke="#dc2626" stroke-width="10"/><circle cx="720" cy="315" r="56" fill="#ea580c" stroke="#431407" stroke-width="8"/><ellipse cx="720" cy="345" rx="76" ry="18" fill="none" stroke="#f97316" stroke-width="12"/><text x="720" y="590" text-anchor="middle" font-size="72" font-weight="900" fill="#fde047" letter-spacing="8">空心進球！+2</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#450a0a"/><circle cx="720" cy="310" r="68" fill="#fb923c" stroke="#431407" stroke-width="9"/><path d="M625 320 L815 320 L785 450 L655 450 Z" fill="none" stroke="#f8fafc" stroke-width="8" stroke-dasharray="18 12"/><text x="720" y="610" text-anchor="middle" font-size="72" font-weight="900" fill="#fca5a5" letter-spacing="8">刷網三分！+3</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#0f172a"/><rect x="540" y="120" width="360" height="220" rx="12" fill="#f8fafc" stroke="#ef4444" stroke-width="12"/><circle cx="720" cy="365" r="62" fill="#ea580c" stroke="#431407" stroke-width="9"/><text x="720" y="590" text-anchor="middle" font-size="72" font-weight="900" fill="#fde047" letter-spacing="8">打板命中！+2</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#7f1d1d"/><circle cx="720" cy="290" r="78" fill="#f97316" stroke="#431407" stroke-width="10"/><text x="720" y="590" text-anchor="middle" font-size="72" font-weight="900" fill="#fef08a" letter-spacing="8">連續灌籃！</text></svg>`,
+        `<svg viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg"><rect width="1440" height="810" fill="#b91c1c"/><circle cx="720" cy="340" r="180" fill="#facc15" opacity="0.28"/><text x="720" y="390" text-anchor="middle" font-size="112" font-weight="900" fill="#fef08a" stroke="#450a0a" stroke-width="6">紅隊 勝！</text></svg>`
+      ];
+
+      /* =========================================================
+         完整劇本（第一幕＋第二幕＋第三幕）
+      ========================================================= */
+      const SCRIPT = {
+        intro_1: { speaker: "", text: "奶娃大學 下午兩點", style: "narration", bg: "campus", next: "intro_2" },
+        intro_2: { speaker: "{player}", text: "終於入學了！", bg: "campus", next: "intro_3" },
+        intro_3: { speaker: "{player}", text: "上了夢寐已求的奶娃大學⋯真期待今後的校園生活呀⋯", bg: "campus", showNotice: true, next: "intro_4" },
+        intro_4: { speaker: "{player}", text: "啊——！", bg: "campus", showNotice: false, fx: "bump", next: "intro_5" },
+        intro_5: { speaker: "奶蛋", text: "不好意思啊⋯你有受傷嗎？", bg: "campus", showNaidan: true, fx: "holy", next: "intro_6" },
+        intro_6: { speaker: "［{player} 內心］", text: "居然撞到了一個帥哥⋯他那圓潤的腦袋，金黃色的皮膚似天使般照耀我，也太幸運了吧⋯！", style: "inner-thought", bg: "campus", showNaidan: true, next: "intro_7" },
+        intro_7: { speaker: "奶蛋", text: "啊⋯我錢包好像不小心撞掉了，你能幫我找一下嗎？", bg: "campus", showNaidan: true, next: "choice_wallet" },
+        choice_wallet: { speaker: "", text: "（請選擇你的行動）", style: "narration", bg: "campus", showNaidan: true, isChoice: true, choiceMode: "wallet" },
+        b_search: { speaker: "", text: "正在摸索⋯", style: "narration", showNaidan: false, fx: "searchSequence", next: "b_found" },
+        b_found: { speaker: "", text: "找到「錢包」！", style: "narration", bg: "wallet", fx: "foundWallet", next: "b_ask" },
+        b_ask: { speaker: "奶蛋", text: "怎麼樣，找到了嗎？", bg: "campus", showNaidan: true, next: "b_lie" },
+        b_lie: { speaker: "{player}", text: "沒找到", bg: "campus", showNaidan: true, next: "b_money" },
+        b_money: { speaker: "{player}", text: "+1000$", bg: "campus", showNaidan: false, fx: "money", next: "act2_transition" },
+        a_run: { speaker: "{player}", text: "抱歉我趕時間，我先走了", bg: "campus", showNaidan: false, fx: "runAway", next: "act2_transition" },
+        act2_transition: { speaker: "", text: "", fx: "toAct2", next: "act2_intro" },
+        act2_intro: { speaker: "{player}", text: "終於到教室了⋯⋯我要坐哪裡呢？", bg: "classroom", showNaidan: false, next: "act2_seat_choice" },
+        act2_seat_choice: { speaker: "", text: "（請選擇你的座位）", style: "narration", bg: "classroom", isChoice: true, choiceMode: "seat" },
+        act2_sit_c: { speaker: "{player}", text: "坐奶蛙同學的後面好了！", bg: "classroom", next: "act2_bell" },
+        act2_bell: { speaker: "", text: "噹～噹～噹～噹～（上課鐘響起）", style: "narration", bg: "classroom", fx: "bell", next: "act2_teacher_1" },
+        act2_teacher_1: { speaker: "老師", text: "來值日生來擦一下黑板，我來點一下名⋯⋯奶蛙同學怎麼又遲到了？", bg: "classroom", showTeacher: true, fx: "eraseBoard", next: "act2_teacher_2" },
+        act2_teacher_2: { speaker: "老師", text: "算了，來上課吧，大家把翻到講義67頁", bg: "classroom", showTeacher: true, next: "act2_curious" },
+        act2_curious: { speaker: "{player}", text: "真好奇呀，奶蛙同學會是個什麼樣的人呢？", bg: "classroom", showTeacher: true, next: "act2_knock" },
+        act2_knock: { speaker: "", text: "砰砰砰——突然有個急促的腳步聲與敲門聲", style: "narration", bg: "classroom", showTeacher: false, fx: "knockAndCloseup", next: "act2_teacher_scold" },
+        act2_teacher_scold: { speaker: "老師", text: "奶蛙同學！這已經是你這個月第三千次遲到了。趕快回座位！", bg: "classroom", showTeacherSide: true, showFrogFront: true, next: "act2_shock" },
+        act2_shock: { speaker: "{player}", text: "這⋯這是？奶蛙同學？！？！", bg: "classroom", showTeacher: false, showFrogFront: true, next: "act2_praise" },
+        act2_praise: { speaker: "［{player} 內心］", text: "未免也太帥了吧？他那可愛又圓潤的迷人大單眼皮就如漩渦般，將我的心深深地吸住了，沈溺其中。這容貌宛若神明親手雕琢的藝術品，眉眼間流淌著神性，輪廓中蘊藏著宇宙的奧祕，男人看了斷月經，女人看了發神經。天地為之失色，眾生為之失智，若美貌有罪，那奶蛙大人大概是無期徒刑吧♡ ⋯⋯", style: "inner-thought", bg: "classroom", showFrogFront: true, next: "act2_heartbeat" },
+        act2_heartbeat: { speaker: "{player}", text: "心跳聲越來越大，好似要震破我自己的耳膜。完了，這就是心動的感覺嗎？", bg: "classroom", showFrogFront: true, fx: "heartbeatLock", noSkip: true, next: "act2_back" },
+        act2_back: { speaker: "{player}", text: "啊，奶蛙同學太高了，把黑板都擋得嚴嚴實實的⋯", bg: "classroom", showFrogFront: false, showFrogBack: true, next: "act2_back_choice" },
+        act2_back_choice: { speaker: "", text: "（你決定怎麼做？）", style: "narration", bg: "classroom", showFrogBack: true, isChoice: true, choiceMode: "confess" },
+        act2_pat: { speaker: "{player}", text: "（拍拍他）那個⋯奶蛙同學，你知道嗎？", bg: "classroom", showFrogBack: false, showFrogFront: true, fx: "frogTurn", next: "act2_confess" },
+        act2_confess: { speaker: "{player}", text: "我的眼裡都是你", style: "love-confession", bg: "classroom", showFrogFront: true, fx: "loveHearts", noSkip: true, next: "act2_cg" },
+        act2_cg: { speaker: "", text: "", fx: "showCG", next: "act3_corridor" },
+        act3_corridor: { speaker: "{player}", text: "哎⋯終於下課了，剛剛會發生那樣的事，都是因為奶蛙同學太大♡了（指擋住黑板）", bg: "corridor", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, showTeacher: false, next: "act3_corridor_run" },
+        act3_corridor_run: { speaker: "{player}", text: "等等是體育課，我還是快點去上課吧", bg: "corridor", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "runToOutdoor", next: "act3_outdoor" },
+        act3_outdoor: { speaker: "{player}", text: "似乎有一場籃球比賽要開打了，好多人呀！趕緊過去看看", bg: "outdoor", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "runToCourt", next: "act3_court" },
+        act3_court: { speaker: "{player}", text: "真是激烈呀，我應該幫那一隊加油呢⋯⋯？", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, next: "act3_choice" },
+        act3_choice: { speaker: "", text: "（你要幫哪一隊加油？）", style: "narration", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, isChoice: true, choiceMode: "team" },
+        act3_a_play: { speaker: "", text: "激烈的比賽展開了！", style: "narration", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "matchPlayCut", next: "act3_a_ref" },
+        act3_a_ref: { speaker: "裁判", text: "讓我們恭喜紅隊拿下本次的勝利！", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "whistleCheer", next: "act3_a_laugh" },
+        act3_a_laugh: { speaker: "旁白", text: "奶蛙拿到冠軍獎盃後直直的看向了你，似乎想對你說什麼，最後也只對你捧腹大笑了一聲", style: "narration", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: true, fx: "laughEndA", next: "act4_transition" },
+        act3_a_end: { speaker: "", text: "【第三幕 A 線結局已解鎖：紅隊勝利與捧腹大笑】（點擊返回標題）", style: "narration", bg: "court", showFrogLaugh: true, fx: "returnToTitle" },
+        act3_b_peek: { speaker: "旁白", text: "你總感覺有一個視線一直盯著你，讓你心裡發毛，但也說不出來是哪裡怪怪的", style: "narration", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "peekStare", next: "act3_b_score" },
+        act3_b_score: { speaker: "", text: "紅隊勢如破竹地連續得分！", style: "narration", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "matchScoreCut", next: "act3_b_ref" },
+        act3_b_ref: { speaker: "裁判", text: "讓我們恭喜紅隊拿下本次的勝利！", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, fx: "whistleCheer", next: "act3_b_laugh_intro" },
+        act3_b_laugh_intro: { speaker: "旁白", text: "奶蛙拿到冠軍獎盃後直直的看向了你，笑了一下，用口型輕輕對你說：", style: "narration", bg: "court", showFrogFront: false, showFrogBack: false, showFrogLaugh: true, fx: "briefLaugh2s", next: "act3_b_threat" },
+        act3_b_threat: { speaker: "奶蛙", text: "你 早 該 選 我 的。", style: "yandere-threat", bg: "court", showFrogLaugh: false, showFrogFront: true, noSkip: true, slowThreat: true, fx: "endB", next: "act4_transition" },
+        act3_b_end: { speaker: "", text: "【第三幕 B 線結局已解鎖：你早該選我的。】（點擊返回標題）", style: "narration", bg: "court", showFrogFront: true, fx: "returnToTitle" },
+        act4_transition: { speaker: "", text: "", fx: "toAct4", next: "act4_room_1" },
+        act4_room_1: { speaker: "{player}", text: "啊⋯⋯終於到家了！今天過的實在充實呀～", bg: "room_bright", showFrogFront: false, showFrogBack: false, showFrogLaugh: false, next: "act4_room_2" },
+        act4_room_2: { speaker: "{player}", text: "有點累了，等等洗一洗澡就去睡覺吧", bg: "room_bright", fx: "runToBath", next: "act4_bath_1" },
+        act4_bath_1: { speaker: "{player}", text: "哼⋯哼哼⋯哼嗯⋯嗯嗯啊⋯ ♪~", bg: "bathroom", next: "act4_bath_2" },
+        act4_bath_2: { speaker: "{player}", text: "累了一整天泡個溫暖的熱水澡，這是何等的愜意呀⋯⋯", bg: "bathroom", next: "act4_bath_flash" },
+        act4_bath_flash: { speaker: "{player}", text: "嗯？是不是有東西閃了一下？", bg: "bathroom", fx: "bathFlash", next: "act4_bath_look" },
+        act4_bath_look: { speaker: "旁白", text: "你向四周望去，卻什麼也沒有發現。", style: "narration", bg: "bathroom", next: "act4_bath_weird" },
+        act4_bath_weird: { speaker: "{player}", text: "真奇怪⋯是我的錯覺嗎？", bg: "bathroom", fx: "bathMystery2", next: "act4_bath_end" },
+        act4_bath_end: { speaker: "{player}", text: "算了，趕快泡一泡起來吧。", bg: "bathroom", next: "act4_room_dark_tr" },
+        act4_room_dark_tr: { speaker: "", text: "", fx: "toDarkRoom", next: "act4_room_dark" },
+        act4_room_dark: { speaker: "{player}", text: "時間也挺晚了，差不多該上床睡覺了", bg: "room_dark", next: "act4_ceiling_tr" },
+        act4_ceiling_tr: { speaker: "", text: "", fx: "toCeiling", next: "act4_sleep_1" },
+        act4_sleep_1: { speaker: "{player}", text: "嗯⋯⋯", bg: "ceiling", fx: "eyelidClose", next: "act4_frog_1" },
+        act4_frog_1: { speaker: "奶蛙", text: "⋯⋯⋯⋯⋯", bg: "black", next: "act4_frog_2" },
+        act4_frog_2: { speaker: "奶蛙", text: "嘿嘿。", bg: "black", next: "act4_frog_3" },
+        act4_frog_3: { speaker: "奶蛙", text: "我一直在看著你。", bg: "black", next: "act4_frog_4" },
+        act4_frog_4: { speaker: "奶蛙", text: "別害怕，我只是太喜歡你了。", bg: "black", next: "act4_frog_5" },
+        act4_frog_5: { speaker: "奶蛙", text: "忍一下，馬上你就只會屬於我一個了。", bg: "black", next: "act4_frog_6" },
+        act4_frog_6: { speaker: "奶蛙", text: "最 喜 歡 你 了 。", style: "act4-big-white", bg: "black", noSkip: true, slowThreat: true, fx: "act4Final", next: "act4_tbc" },
+        act4_tbc: { speaker: "", text: "", bg: "black", fx: "showTbc" }
+      };
+
+      /* =========================================================
+         存檔、讀檔與結局
+      ========================================================= */
+      function syncContinueBtn() {
+        document.getElementById("btn-continue").disabled = !localStorage.getItem(SAVE_KEY);
+      }
+      function saveConfig() {
+        try { localStorage.setItem(CONFIG_KEY, JSON.stringify({ soundEnabled: state.soundEnabled, textSpeed: state.textSpeed })); } catch (e) {}
+      }
+      function loadConfigAndEndings() {
+        try {
+          const c = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
+          if (typeof c.soundEnabled === "boolean") state.soundEnabled = c.soundEnabled;
+          if (typeof c.textSpeed === "number") state.textSpeed = c.textSpeed;
+        } catch (e) {}
+        try { state.unlockedEndings = JSON.parse(localStorage.getItem(ENDINGS_KEY) || "{}"); } catch (e) { state.unlockedEndings = {}; }
+        syncSoundUI();
+        syncSpeedUI();
+        syncContinueBtn();
+      }
+      function saveProgress() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify({ playerName: state.playerName, stepId: state.stepId, history: state.history.slice(-60) }));
+          syncContinueBtn();
+          showToast("已儲存進度");
+        } catch (e) { showToast("儲存失敗"); }
+      }
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) { showToast("尚無存檔"); return; }
+          const data = JSON.parse(raw);
+          state.playerName = data.playerName || "秋秋";
+          state.history = Array.isArray(data.history) ? data.history : [];
+          stopAutoAndSkip();
+          clearTimeout(cgAutoTimer);
+          cgScreen.classList.remove("active");
+          switchScreen("game");
+          renderStep(data.stepId || "intro_1", true);
+          showToast("已讀取存檔");
+        } catch (e) { showToast("讀取失敗"); }
+      }
+      function unlockEnding(id) {
+        state.unlockedEndings[id] = true;
+        try { localStorage.setItem(ENDINGS_KEY, JSON.stringify(state.unlockedEndings)); } catch (e) {}
+      }
+
+      /* =========================================================
+         選擇鈕標籤與重置
+      ========================================================= */
+      function configureChoicesForNode(node) {
+        choiceABtn.classList.remove("shattered", "running");
+        choiceBBtn.classList.remove("shattered", "running");
+        choiceABtn.style.left = "";
+        choiceABtn.style.top = "";
+        choiceBBtn.style.left = "";
+        choiceBBtn.style.top = "";
+        choiceABtn.closest(".choice-slot").classList.remove("is-shattered");
+        choiceBBtn.closest(".choice-slot").classList.remove("is-shattered");
+
+        if (node.choiceMode === "seat") {
+          choiceABtn.textContent = "A：奶蛋旁邊";
+          choiceBBtn.textContent = "B：找一個旁邊沒人的空位";
+          choiceCBtn.textContent = "C：奶蛙的後面";
+          choiceCSlot.style.display = "flex";
+          if (seatAShattered) {
+            choiceABtn.classList.add("shattered");
+            choiceABtn.closest(".choice-slot").classList.add("is-shattered");
+          }
+          if (seatBShattered) {
+            choiceBBtn.classList.add("shattered");
+            choiceBBtn.closest(".choice-slot").classList.add("is-shattered");
+          }
+        } else if (node.choiceMode === "confess") {
+          choiceABtn.textContent = "A：委婉地提醒他擋到黑板了";
+          choiceBBtn.textContent = "B：向他表白";
+          choiceCSlot.style.display = "none";
+        } else if (node.choiceMode === "team") {
+          choiceABtn.textContent = "A：紅隊（奶蛙那一隊）";
+          choiceBBtn.textContent = "B：藍隊（奶蛋那一隊）";
+          choiceCSlot.style.display = "none";
+        } else {
+          choiceABtn.textContent = "A：不幫他找";
+          choiceBBtn.textContent = "B：幫他找";
+          choiceCSlot.style.display = "none";
+        }
+      }
+
+      /* =========================================================
+         演出引擎
+      ========================================================= */
+      function enterAct3FromCG() {
+        clearTimeout(cgAutoTimer);
+        if (!cgScreen.classList.contains("active")) return;
+        cgScreen.classList.remove("active");
+        actTransition.classList.add("active");
+        state.locked = true;
+        setTimeout(() => {
+          actTransition.classList.remove("active");
+          state.locked = false;
+          renderStep("act3_corridor");
+        }, 680);
+      }
+
+      function formatText(str) {
+        return (str || "").replace(/\{player\}/g, state.playerName);
+      }
+
+      function stopAutoAndSkip() {
+        state.autoMode = false;
+        state.skipMode = false;
+        clearTimeout(state.autoTimer);
+        clearTimeout(state.skipTimer);
+        document.getElementById("tool-auto").classList.remove("active");
+        document.getElementById("tool-skip").classList.remove("active");
+      }
+
+      function finishTypingImmediately() {
+        clearInterval(state.typingTimer);
+        state.isTyping = false;
+        dialogueText.textContent = state.fullText;
+        nextIndicator.style.display = SCRIPT[state.stepId]?.isChoice ? "none" : "block";
+      }
+
+      function runMatchCuts(svgs, badgeText, nextStepId) {
+        state.locked = true;
+        stopAutoAndSkip();
+        cutBadge.textContent = badgeText;
+        matchCutLayer.style.pointerEvents = "none";
+        matchCutLayer.style.display = "block";
+        matchCutLayer.classList.add("active");
+        let idx = 0;
+        const showNext = () => {
+          if (idx >= svgs.length) {
+            matchCutLayer.classList.remove("active");
+            matchCutLayer.style.display = "none";
+            cutSvgSlot.innerHTML = "";
+            cameraStage.classList.remove("do-shake");
+            choicesOverlay.classList.remove("active");
+            state.locked = false;
+            renderStep(nextStepId);
+            return;
+          }
+          cutSvgSlot.innerHTML = svgs[idx];
+          cameraStage.classList.remove("do-shake");
+          void cameraStage.offsetWidth;
+          cameraStage.classList.add("do-shake");
+          playBasketSwishSfx();
+          idx++;
+          setTimeout(showNext, 540);
+        };
+        showNext();
+      }
+
+      function renderStep(stepId, isRestore = false) {
+        const node = SCRIPT[stepId];
+        if (!node) return;
+        state.stepId = stepId;
+        clearInterval(state.typingTimer);
+        clearTimeout(state.autoTimer);
+        clearTimeout(cgAutoTimer);
+        clearVisualEffects();
+
+        if (node.bg) setBg(node.bg);
+        if (typeof node.showNotice === "boolean") noticeOverlay.classList.toggle("visible", node.showNotice);
+        if (typeof node.showNaidan === "boolean") characterLayer.classList.toggle("visible", node.showNaidan);
+
+        teacherLayer.classList.remove("side");
+        if (node.showTeacherSide) {
+          teacherLayer.classList.add("visible", "side");
+        } else if (typeof node.showTeacher === "boolean") {
+          teacherLayer.classList.toggle("visible", node.showTeacher);
+        }
+
+        if (typeof node.showFrogFront === "boolean") {
+          frogFrontLayer.classList.toggle("visible", node.showFrogFront);
+          frogFrontLayer.style.display = node.showFrogFront ? "flex" : "none";
+        }
+        if (typeof node.showFrogBack === "boolean") {
+          frogBackLayer.classList.toggle("visible", node.showFrogBack);
+          frogBackLayer.style.display = node.showFrogBack ? "flex" : "none";
+        }
+        if (typeof node.showFrogLaugh === "boolean") {
+          frogLaughLayer.classList.toggle("visible", node.showFrogLaugh);
+          frogLaughLayer.style.display = node.showFrogLaugh ? "flex" : "none";
+        }
+
+        /* 第三幕：在非最後捧腹大笑與非 B 線結局節點時，強制隱藏所有奶蛙立繪 */
+        if (stepId.startsWith("act3_") && stepId !== "act3_a_laugh" && stepId !== "act3_a_end" && stepId !== "act3_b_laugh_intro" && stepId !== "act3_b_threat" && stepId !== "act3_b_end") {
+          frogFrontLayer.classList.remove("visible");
+          frogFrontLayer.style.display = "none";
+          frogBackLayer.classList.remove("visible");
+          frogBackLayer.style.display = "none";
+          frogLaughLayer.classList.remove("visible");
+          frogLaughLayer.style.display = "none";
+        }
+
+        if (node.isChoice) {
+          configureChoicesForNode(node);
+          choicesOverlay.classList.add("active");
+          nextIndicator.style.display = "none";
+        } else {
+          choicesOverlay.classList.remove("active");
+          nextIndicator.style.display = node.next ? "block" : "none";
+        }
+
+        const speaker = formatText(node.speaker);
+        if (speaker) {
+          speakerTag.textContent = speaker;
+          speakerTag.classList.remove("hidden");
+        } else {
+          speakerTag.classList.add("hidden");
+        }
+        dialogueText.className = node.style || "";
+
+        const text = formatText(node.text);
+        state.fullText = text;
+        if (!isRestore && text && !node.isChoice) {
+          state.history.push({ speaker, text });
+        }
+
+        state.isTyping = true;
+        dialogueText.textContent = "";
+        let idx = 0;
+        const speed = node.slowThreat ? 260 : (node.noSkip ? 68 : (state.skipMode ? 8 : state.textSpeed));
+        if (text.length === 0) {
+          state.isTyping = false;
+          onStepTextDone(node);
+        } else {
+          state.typingTimer = setInterval(() => {
+            idx++;
+            dialogueText.textContent = text.slice(0, idx);
+            if (idx >= text.length) {
+              clearInterval(state.typingTimer);
+              state.isTyping = false;
+              onStepTextDone(node);
+            }
+          }, speed);
+        }
+
+        /* 特效觸發 */
+        if (node.fx === "bump") {
+          playBumpSfx();
+          flashOverlay.classList.add("do-flash");
+          cameraStage.classList.add("do-shake");
+        } else if (node.fx === "holy") {
+          playHolySfx();
+        } else if (node.fx === "searchSequence") {
+          state.locked = true;
+          stopAutoAndSkip();
+          setBg("s1");
+          setTimeout(() => setBg("s2"), 620);
+          setTimeout(() => setBg("s3"), 1240);
+          setTimeout(() => { state.locked = false; renderStep(node.next); }, 1900);
+        } else if (node.fx === "foundWallet") {
+          playFoundWalletSfx();
+        } else if (node.fx === "money") {
+          playCoinSfx();
+          moneyFxLayer.classList.add("visible");
+          spawnCoins();
+        } else if (node.fx === "runAway") {
+          playBumpSfx();
+          cameraStage.classList.add("do-run-away");
+        } else if (node.fx === "toAct2") {
+          state.locked = true;
+          stopAutoAndSkip();
+          noticeOverlay.classList.remove("visible");
+          characterLayer.classList.remove("visible");
+          actTransition.classList.add("active");
+          setTimeout(() => {
+            setBg("classroom");
+            chalkboardEggs.classList.remove("erased");
+            actTransition.classList.remove("active");
+            state.locked = false;
+            renderStep(node.next);
+          }, 1250);
+        } else if (node.fx === "bell") {
+          playBellSfx();
+        } else if (node.fx === "eraseBoard") {
+          setTimeout(() => chalkboardEggs.classList.add("erased"), 550);
+        } else if (node.fx === "knockAndCloseup") {
+          state.locked = true;
+          stopAutoAndSkip();
+          playFootstepsAndKnockSfx();
+          cameraStage.classList.add("do-shake");
+          setTimeout(() => {
+            closeupLayer.classList.add("active");
+            closeupSvg.setAttribute("class", "closeup-pan-svg pan-feet");
+            closeupLabel.textContent = "特寫・腳步";
+          }, 700);
+          setTimeout(() => {
+            closeupSvg.setAttribute("class", "closeup-pan-svg pan-body");
+            closeupLabel.textContent = "特寫・身軀";
+          }, 2600);
+          setTimeout(() => {
+            closeupSvg.setAttribute("class", "closeup-pan-svg pan-head");
+            closeupLabel.textContent = "特寫・面龐";
+          }, 4500);
+          setTimeout(() => {
+            closeupLayer.classList.remove("active");
+            state.locked = false;
+            renderStep(node.next);
+          }, 6450);
+        } else if (node.fx === "heartbeatLock") {
+          stopAutoAndSkip();
+          cameraStage.classList.add("do-heartbeat");
+          loveFxLayer.classList.add("active");
+          spawnPinkBubbles();
+          startHeartbeatSfx();
+        } else if (node.fx === "frogTurn") {
+          frogFrontLayer.classList.remove("frog-turn-in");
+          void frogFrontLayer.offsetWidth;
+          frogFrontLayer.classList.add("frog-turn-in");
+        } else if (node.fx === "loveHearts") {
+          state.locked = true;
+          stopAutoAndSkip();
+          loveFxLayer.classList.add("active");
+          spawnHearts();
+          playHolySfx();
+        } else if (node.fx === "showCG") {
+          state.locked = true;
+          stopAutoAndSkip();
+          unlockEnding("CG_ACT2");
+          cgScreen.classList.add("active");
+          spawnCgParticles();
+          playCgChimeSfx();
+          cgAutoTimer = setTimeout(enterAct3FromCG, 2000);
+        } else if (node.fx === "runToOutdoor") {
+          state.locked = true;
+          stopAutoAndSkip();
+          playBumpSfx();
+          cameraStage.classList.add("do-run-away");
+          setTimeout(() => {
+            actTransition.classList.add("active");
+            setTimeout(() => {
+              cameraStage.classList.remove("do-run-away");
+              setBg("outdoor");
+              actTransition.classList.remove("active");
+              state.locked = false;
+              renderStep(node.next);
+            }, 650);
+          }, 1950);
+        } else if (node.fx === "runToCourt") {
+          state.locked = true;
+          stopAutoAndSkip();
+          playBumpSfx();
+          cameraStage.classList.add("do-run-away");
+          setTimeout(() => {
+            actTransition.classList.add("active");
+            setTimeout(() => {
+              cameraStage.classList.remove("do-run-away");
+              setBg("court");
+              actTransition.classList.remove("active");
+              state.locked = false;
+              renderStep(node.next);
+            }, 650);
+          }, 1950);
+        } else if (node.fx === "matchPlayCut") {
+          runMatchCuts(PLAY_CUT_SVGS, "紅隊 vs 藍隊 激烈對決！", node.next);
+        } else if (node.fx === "matchScoreCut") {
+          runMatchCuts(SCORE_CUT_SVGS, "紅隊瘋狂進球中！", node.next);
+        } else if (node.fx === "whistleCheer") {
+          state.locked = false;
+          playWhistleCheerSfx();
+        } else if (node.fx === "laughEndA") {
+          unlockEnding("END_ACT3_A");
+          state.locked = false;
+          playHolySfx();
+        } else if (node.fx === "peekStare") {
+          peekClicked = false;
+          creepVignette.classList.add("active");
+          playCreepBassSfx();
+          setTimeout(() => {
+            if (!peekClicked && state.stepId === "act3_b_peek") {
+              peekFrogHead.classList.add("peek-in");
+            }
+          }, 350);
+        } else if (node.fx === "briefLaugh2s") {
+          state.locked = true;
+          stopAutoAndSkip();
+          setTimeout(() => { state.locked = false; renderStep(node.next); }, 2350);
+        } else if (node.fx === "endB") {
+          unlockEnding("END_ACT3_B");
+          state.locked = false;
+          playCreepBassSfx();
+        } else if (node.fx === "returnToTitle") {
+          state.locked = false;
+        } else if (node.fx === "toAct4") {
+          state.locked = true;
+          stopAutoAndSkip();
+          actTransition.classList.add("active");
+          setTimeout(() => {
+            setBg("room_bright");
+            actTransition.classList.remove("active");
+            state.locked = false;
+            renderStep(node.next);
+          }, 900);
+        } else if (node.fx === "runToBath") {
+          state.locked = true;
+          stopAutoAndSkip();
+          playBumpSfx();
+          cameraStage.classList.add("do-run-away");
+          setTimeout(() => {
+            actTransition.classList.add("active");
+            setTimeout(() => {
+              cameraStage.classList.remove("do-run-away");
+              setBg("bathroom");
+              actTransition.classList.remove("active");
+              state.locked = false;
+              renderStep(node.next);
+            }, 650);
+          }, 1950);
+        } else if (node.fx === "bathFlash") {
+          playShutterSfx();
+          cameraFlashFx.classList.remove("active");
+          void cameraFlashFx.offsetWidth;
+          cameraFlashFx.classList.add("active");
+          setTimeout(playMysterySfx1, 320);
+        } else if (node.fx === "bathMystery2") {
+          playMysterySfx2();
+        } else if (node.fx === "toDarkRoom") {
+          state.locked = true;
+          stopAutoAndSkip();
+          actTransition.classList.add("active");
+          setTimeout(() => {
+            setBg("room_dark");
+            actTransition.classList.remove("active");
+            state.locked = false;
+            renderStep(node.next);
+          }, 850);
+        } else if (node.fx === "toCeiling") {
+          state.locked = true;
+          stopAutoAndSkip();
+          actTransition.classList.add("active");
+          setTimeout(() => {
+            setBg("ceiling");
+            actTransition.classList.remove("active");
+            state.locked = false;
+            renderStep(node.next);
+          }, 850);
+        } else if (node.fx === "eyelidClose") {
+          state.locked = true;
+          stopAutoAndSkip();
+          eyelidOverlay.classList.add("active", "closing");
+          setTimeout(() => {
+            setBg("black");
+            eyelidOverlay.classList.remove("active", "closing");
+            state.locked = false;
+            renderStep(node.next);
+          }, 3850);
+        } else if (node.fx === "act4Final") {
+          state.locked = false;
+        } else if (node.fx === "showTbc") {
+          state.locked = false;
+          stopAutoAndSkip();
+          tbcOverlay.classList.add("active");
+        }
+      }
+
+      function onStepTextDone(node) {
+        if (node.fx === "peekStare" && !peekClicked) {
+          setTimeout(() => {
+            if (!peekClicked) {
+              peekFrogHead.classList.remove("peek-in");
+              peekFrogHead.classList.add("peek-slow-out");
+            }
+          }, 600);
+        }
+        if (node.next === "act2_transition") {
+          state.locked = true;
+          stopAutoAndSkip();
+          setTimeout(() => {
+            state.locked = false;
+            renderStep(node.next);
+          }, node.fx === "runAway" ? 1300 : 900);
+          return;
+        }
+        if (node.fx === "loveHearts" && node.next) {
+          state.locked = true;
+          stopAutoAndSkip();
+          setTimeout(() => {
+            state.locked = false;
+            renderStep(node.next);
+          }, 1800);
+          return;
+        }
+        if (node.isChoice || node.fx === "searchSequence" || node.fx === "toAct2" || node.fx === "knockAndCloseup" || node.fx === "showCG" || node.fx === "runToOutdoor" || node.fx === "runToCourt" || node.fx === "matchPlayCut" || node.fx === "matchScoreCut" || node.fx === "briefLaugh2s" || node.fx === "toAct4" || node.fx === "runToBath" || node.fx === "toDarkRoom" || node.fx === "toCeiling" || node.fx === "eyelidClose" || node.fx === "showTbc") return;
+        if (node.fx === "heartbeatLock") {
+          cameraStage.classList.remove("do-heartbeat");
+          stopHeartbeatSfx();
+        }
+        if (state.skipMode && node.next) {
+          state.skipTimer = setTimeout(() => renderStep(node.next), 220);
+        } else if (state.autoMode && node.next) {
+          state.autoTimer = setTimeout(() => renderStep(node.next), 1600);
+        }
+      }
+
+      function advance() {
+        if (state.locked) return;
+        const node = SCRIPT[state.stepId];
+        if (!node || node.isChoice || node.fx === "showCG") return;
+        if (state.isTyping) {
+          if (node.noSkip) return;
+          finishTypingImmediately();
+          onStepTextDone(node);
+          return;
+        }
+        if (node.fx === "returnToTitle") {
+          playClickSfx();
+          stopAutoAndSkip();
+          switchScreen("title");
+          return;
+        }
+        if (node.next) {
+          playClickSfx();
+          renderStep(node.next);
+        }
+      }
+
+      function openGallery() {
+        const list = document.getElementById("gallery-list");
+        list.innerHTML = "";
+        const items = [
+          { id: "CG_ACT2", title: "第二幕 CG：糟糕！我與奶蛙相戀了！", desc: "戴眼鏡穿米色連帽衛衣的奶蛙浪漫 CG。" },
+          { id: "END_ACT3_A", title: "第三幕 A 線：紅隊勝利與捧腹大笑", desc: "為紅隊加油後，奶蛙捧著獎盃對你捧腹大笑。" },
+          { id: "END_ACT3_B", title: "第三幕 B 線：你早該選我的。", desc: "選了藍隊後，在暗處被奶蛙死死盯著並威脅。" }
+        ];
+        items.forEach((it) => {
+          const unlocked = Boolean(state.unlockedEndings[it.id]);
+          const el = document.createElement("div");
+          el.className = "ending-item" + (unlocked ? " unlocked" : "");
+          el.innerHTML = unlocked
+            ? `<div style="font-weight:800;color:#fde68a;margin-bottom:0.3rem;">${it.title}</div><div style="font-size:0.9rem;color:#e2e8f0;line-height:1.5;">${it.desc}</div>`
+            : `<div style="font-weight:700;color:#94a3b8;">尚未解鎖</div>`;
+          list.appendChild(el);
+        });
+        document.getElementById("modal-gallery").classList.add("active");
+      }
+
+      function openLog() {
+        const list = document.getElementById("log-list");
+        list.innerHTML = "";
+        if (state.history.length === 0) {
+          list.innerHTML = `<div style="color:#94a3b8;text-align:center;">尚無對話紀錄</div>`;
+        } else {
+          state.history.forEach((h) => {
+            const row = document.createElement("div");
+            row.className = "log-entry";
+            row.innerHTML = (h.speaker ? `<div class="log-speaker">${h.speaker}</div>` : "") + `<div>${h.text}</div>`;
+            list.appendChild(row);
+          });
+        }
+        document.getElementById("modal-log").classList.add("active");
+      }
+
+      function startNewGame(playerName) {
+        state.playerName = playerName.trim() || "秋秋";
+        state.history = [];
+        state.locked = false;
+        seatEscapeCount = 0;
+        seatAShattered = false;
+        seatBShattered = false;
+        clearTimeout(cgAutoTimer);
+        cgScreen.classList.remove("active");
+        teacherLayer.classList.remove("visible", "side");
+        frogFrontLayer.classList.remove("visible");
+        frogFrontLayer.style.display = "none";
+        frogBackLayer.classList.remove("visible");
+        frogBackLayer.style.display = "none";
+        frogLaughLayer.classList.remove("visible");
+        frogLaughLayer.style.display = "none";
+        chalkboardEggs.classList.remove("erased");
+        stopAutoAndSkip();
+        noticeOverlay.classList.remove("visible");
+        characterLayer.classList.remove("visible");
+        choicesOverlay.classList.remove("active");
+        switchScreen("game");
+        renderStep("intro_1");
+      }
+
+      /* 事件綁定 */
+      document.getElementById("btn-start").addEventListener("click", () => {
+        playClickSfx();
+        document.getElementById("player-name-input").value = "";
+        switchScreen("name");
+        setTimeout(() => document.getElementById("player-name-input").focus(), 200);
+      });
+      document.getElementById("btn-continue").addEventListener("click", () => { playClickSfx(); loadProgress(); });
+      document.getElementById("btn-gallery").addEventListener("click", () => { playClickSfx(); openGallery(); });
+      document.getElementById("btn-config").addEventListener("click", () => { playClickSfx(); document.getElementById("modal-config").classList.add("active"); });
+      document.getElementById("btn-name-back").addEventListener("click", () => { playClickSfx(); switchScreen("title"); });
+      document.getElementById("btn-name-confirm").addEventListener("click", () => { playClickSfx(); startNewGame(document.getElementById("player-name-input").value); });
+      document.getElementById("player-name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { playClickSfx(); startNewGame(e.target.value); } });
+
+      peekFrogHead.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!peekFrogHead.classList.contains("peek-in")) return;
+        peekClicked = true;
+        playWhooshHideSfx();
+        peekFrogHead.classList.remove("peek-in");
+        peekFrogHead.classList.add("peek-fast-out");
+      });
+
+      document.getElementById("click-advance-zone").addEventListener("click", advance);
+      document.getElementById("dialogue-box").addEventListener("click", (e) => { e.stopPropagation(); advance(); });
+      tbcOverlay.addEventListener("click", () => {
+        playClickSfx();
+        tbcOverlay.classList.remove("active");
+        stopAutoAndSkip();
+        switchScreen("title");
+      });
+
+      choiceABtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const node = SCRIPT[state.stepId];
+        if (node?.choiceMode === "seat") {
+          if (seatAShattered) return;
+          triggerYandereGlitch();
+          return;
+        }
+        if (node?.choiceMode === "confess") { playClickSfx(); choicesOverlay.classList.remove("active"); renderStep("act2_pat"); return; }
+        if (node?.choiceMode === "team") { playClickSfx(); choicesOverlay.classList.remove("active"); renderStep("act3_a_play"); return; }
+        playClickSfx();
+        choicesOverlay.classList.remove("active");
+        renderStep("a_run");
+      });
+
+      choiceBBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const node = SCRIPT[state.stepId];
+        if (node?.choiceMode === "seat") {
+          if (seatBShattered) return;
+          seatEscapeCount++;
+          playClickSfx();
+          if (seatEscapeCount < 4) {
+            choiceBBtn.classList.add("running");
+            choiceBBtn.style.left = (8 + Math.random() * 62) + "vw";
+            choiceBBtn.style.top = (14 + Math.random() * 54) + "vh";
+          } else {
+            choiceBBtn.classList.remove("running");
+            choiceBBtn.style.left = "";
+            choiceBBtn.style.top = "";
+            yandereEyesText.textContent = "";
+            yandereEyesSvg.classList.remove("open");
+            yandereEyesLayer.classList.add("active");
+            setTimeout(() => yandereEyesSvg.classList.add("open"), 80);
+            setTimeout(() => {
+              yandereEyesSvg.classList.remove("open");
+              setTimeout(() => {
+                yandereEyesText.textContent = "不是跟你說了嗎？";
+                setTimeout(() => {
+                  yandereEyesText.textContent = "要乖一點^^";
+                  setTimeout(() => {
+                    yandereEyesLayer.classList.remove("active");
+                    yandereEyesText.textContent = "";
+                    seatBShattered = true;
+                    shatterButton(choiceBBtn);
+                  }, 1500);
+                }, 1600);
+              }, 380);
+            }, 1550);
+          }
+          return;
+        }
+        if (node?.choiceMode === "confess") { playClickSfx(); choicesOverlay.classList.remove("active"); renderStep("act2_pat"); return; }
+        if (node?.choiceMode === "team") { playClickSfx(); choicesOverlay.classList.remove("active"); renderStep("act3_b_peek"); return; }
+        playClickSfx();
+        choicesOverlay.classList.remove("active");
+        renderStep("b_search");
+      });
+
+      choiceCBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playClickSfx();
+        choicesOverlay.classList.remove("active");
+        renderStep("act2_sit_c");
+      });
+      cgScreen.addEventListener("click", () => {
+        if (state.locked) return;
+        playClickSfx();
+        enterAct3FromCG();
+      });
+      document.getElementById("cg-save-btn").addEventListener("click", (e) => { e.stopPropagation(); playClickSfx(); saveProgress(); });
+      document.getElementById("cg-title-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        playClickSfx();
+        clearTimeout(cgAutoTimer);
+        cgScreen.classList.remove("active");
+        stopAutoAndSkip();
+        switchScreen("title");
+      });
+
+      document.getElementById("tool-save").addEventListener("click", (e) => { e.stopPropagation(); playClickSfx(); saveProgress(); });
+      document.getElementById("tool-load").addEventListener("click", (e) => { e.stopPropagation(); playClickSfx(); loadProgress(); });
+      document.getElementById("tool-log").addEventListener("click", (e) => { e.stopPropagation(); playClickSfx(); openLog(); });
+      document.getElementById("tool-auto").addEventListener("click", (e) => {
+        e.stopPropagation();
+        playClickSfx();
+        state.skipMode = false;
+        document.getElementById("tool-skip").classList.remove("active");
+        state.autoMode = !state.autoMode;
+        e.currentTarget.classList.toggle("active", state.autoMode);
+        if (state.autoMode && !state.isTyping && !SCRIPT[state.stepId]?.isChoice) onStepTextDone(SCRIPT[state.stepId]);
+        else clearTimeout(state.autoTimer);
+      });
+      document.getElementById("tool-skip").addEventListener("click", (e) => {
+        e.stopPropagation();
+        playClickSfx();
+        state.autoMode = false;
+        document.getElementById("tool-auto").classList.remove("active");
+        state.skipMode = !state.skipMode;
+        e.currentTarget.classList.toggle("active", state.skipMode);
+        if (state.skipMode && !SCRIPT[state.stepId]?.isChoice) advance();
+        else clearTimeout(state.skipTimer);
+      });
+      document.getElementById("tool-sound").addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.soundEnabled = !state.soundEnabled;
+        saveConfig();
+        syncSoundUI();
+        if (state.soundEnabled) playClickSfx();
+      });
+      document.getElementById("tool-title").addEventListener("click", (e) => {
+        e.stopPropagation();
+        playClickSfx();
+        clearTimeout(cgAutoTimer);
+        stopAutoAndSkip();
+        switchScreen("title");
+      });
+      document.getElementById("cfg-sound-toggle").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveConfig();
+        syncSoundUI();
+        if (state.soundEnabled) playClickSfx();
+      });
+      document.querySelectorAll(".speed-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playClickSfx();
+          state.textSpeed = Number(btn.dataset.speed);
+          saveConfig();
+          syncSpeedUI();
+        });
+      });
+      document.getElementById("cfg-reset-btn").addEventListener("click", () => {
+        localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem(ENDINGS_KEY);
+        state.unlockedEndings = {};
+        syncContinueBtn();
+        showToast("已重置存檔與結局紀錄");
+      });
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playClickSfx();
+          document.getElementById(btn.dataset.close).classList.remove("active");
+        });
+      });
+
+      createSakuraPetals();
+      loadConfigAndEndings();
+    });
+  </script>
+</body>
+</html>
